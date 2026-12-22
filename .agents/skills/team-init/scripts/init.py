@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[4]
 SKILLS = ("team-knowledge", "team-lint", "team-pull", "team-task")
 FILES = (
     "engine/__init__.py", "engine/github_links.py", "engine/personal.py",
-    "engine/relations.py", "engine/wiki.py", "viewer/build.py", "viewer/graph.js",
+    "engine/wiki_home.py", "engine/relations.py", "engine/wiki.py", "viewer/build.py", "viewer/graph.js",
     "viewer/index.html", "viewer/style.css", ".github/agents/wiki-reviewer.agent.md",
     ".agents/skills/team-pull/scripts/pull.sh",
 )

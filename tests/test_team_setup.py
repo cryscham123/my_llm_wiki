@@ -13,7 +13,7 @@ spec.loader.exec_module(setup)
 
 REPO = "octo/alpha"
 META = dict(full_name=REPO, visibility="public", private=False, default_branch="develop",
-            has_pages=False, has_discussions=False, has_issues=True)
+            has_wiki=True, has_pages=False, has_discussions=False, has_issues=True)
 SITE = dict(html_url="https://custom.example.org/", build_type="workflow", cname="custom.example.org")
 
 
@@ -43,11 +43,12 @@ class SetupTests(unittest.TestCase):
 
     def test_existing_board_and_pages_are_preserved(self):
         self.responses(dict(META, has_pages=True, has_discussions=True),
-                       self.links({"url": "board"}), SITE)
+                       SITE, {"state": "active"}, {}, {}, self.links({"url": "board"}))
         setup.setup(REPO, True, True, True)
-        self.assertEqual(self.gh.call_count, 3)
-        for call in self.gh.call_args_list:
-            self.assertNotIn("-X", call.args)
+        self.assertEqual(self.gh.call_count, 6)
+        self.assertNotIn("TEAM_WIKI_PAGES", repr(self.gh.call_args_list))
+        self.assertIn("TEAM_WIKI_SYNC", repr(self.gh.call_args_list))
+        self.assertNotIn("project', 'create", repr(self.gh.call_args_list))
 
     def test_only_new_board_status_is_configured(self):
         new = dict(id="board-5", number=5, url="link")
@@ -56,7 +57,7 @@ class SetupTests(unittest.TestCase):
                        {"fields": [{"name": "Status", "id": "status-5"}]},
                        {"data": {"updateProjectV2Field": {"projectV2Field": {"options": options}}}},
                        {}, self.links(new), dict(META, has_discussions=True))
-        setup.setup(REPO, True, collaboration=True)
+        setup.setup(REPO, True, collaboration=True, no_publish=True)
         calls = self.gh.call_args_list
         mutation = calls[5].kwargs["payload"]["variables"]
         self.assertEqual(mutation["field"], "status-5")
@@ -67,7 +68,7 @@ class SetupTests(unittest.TestCase):
     def test_partial_setup_does_not_duplicate_a_board(self):
         self.responses(META, self.links(), {"totalCount": 1, "projects": [{"title": "alpha · Team Wiki"}]})
         with self.assertRaises(ValueError):
-            setup.setup(REPO, True, collaboration=True)
+            setup.setup(REPO, True, collaboration=True, no_publish=True)
 
     def test_pages_dispatch_uses_real_branch_and_no_domain_override(self):
         self.responses(META, {"state": "active"}, {}, SITE, {}, {})
@@ -83,3 +84,17 @@ class SetupTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             setup.setup(REPO, True, pages=True)
         self.assertEqual(self.gh.call_count, 1)
+
+    def test_public_collaboration_includes_pages_and_wiki(self):
+        self.responses(dict(META, has_wiki=False, has_discussions=True), {"state": "active"},
+                       {}, SITE, {}, {}, {}, {}, self.links({"url": "board"}))
+        setup.setup(REPO, True, collaboration=True)
+        log = repr(self.gh.call_args_list)
+        for field in ("TEAM_WIKI_PAGES", "has_wiki=true", "TEAM_WIKI_SYNC", "ref=develop"):
+            self.assertIn(field, log)
+
+    def test_private_and_opt_out_never_enable_publishing(self):
+        for private in (True, False):
+            self.responses(dict(META, has_discussions=True, private=private), self.links({"url": "board"}))
+            setup.setup(REPO, True, collaboration=True, no_publish=not private)
+            self.assertNotIn("TEAM_WIKI_", repr(self.gh.call_args_list))
