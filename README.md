@@ -1,6 +1,6 @@
 # 공유 지식 시스템
 
-**[3D 지식 그래프 열기](https://cryscham123.github.io/my_llm_wiki/)** · [구현 현황](PROGRESS.md) · [토론](https://github.com/cryscham123/my_llm_wiki/discussions) · [변경 제안](https://github.com/cryscham123/my_llm_wiki/pulls)
+**[3D 지식 그래프 열기](https://cryscham123.github.io/my_llm_wiki/)** · [목표](https://github.com/cryscham123/my_llm_wiki/milestones) · [업무 칸반](https://github.com/users/cryscham123/projects/4/views/2) · [구현 현황](PROGRESS.md) · [토론](https://github.com/cryscham123/my_llm_wiki/discussions) · [변경 제안](https://github.com/cryscham123/my_llm_wiki/pulls)
 
 팀원이 각자 쓰는 AI로 같은 자료를 조회하고, 결정의 근거와 변경에 영향받는 업무를 찾는 도구다. 기본 프로젝트는 이 시스템의 동작과 설계를 기록한다. 스마트팩토리와 공간 예약은 검증용 예제로 분리했다.
 
@@ -48,7 +48,7 @@ Pages의 그래프에는 지식과 출처 본문이 포함된다. 공개 범위�
 
 가령 A가 PR에서 B를 검토자로 지정하면, B가 다음에 자신의 AI로 팀 업무를 시작할 때 요청을 읽는다. B가 리뷰를 남기면 A의 AI가 다음 작업 때 원래 PR에서 회신을 확인한다. 접속 사이에 AI를 실행하는 서버나 별도의 메시지 저장소는 없다.
 
-GitHub MCP로 조회하거나 로그인한 GitHub CLI로 아래 명령을 실행한다. 기본 목록에는 계정, main SHA, 열린 PR과 Issue가 나온다. AI가 필요한 댓글·리뷰와 Projects 상태를 이어서 읽는다. 다른 팀에서는 저장소와 보드 번호를 해당 팀에 맞춘다.
+GitHub MCP로 조회하거나 로그인한 GitHub CLI로 아래 명령을 실행한다. 기본 목록에는 계정, main SHA, 열린 PR·목표와 Issue별 Milestone 연결이 나온다. AI가 필요한 댓글·리뷰와 Projects 상태를 이어서 읽는다. 다른 팀에서는 저장소와 보드 번호를 해당 팀에 맞춘다.
 
 ```sh
 sh .agents/skills/team-pull/scripts/pull.sh cryscham123/my_llm_wiki
@@ -111,6 +111,9 @@ GitHub Pages의 게시 원본은 **GitHub Actions**다. [Wiki checks](.github/wo
 | --- | --- |
 | 논의와 아이디어 | GitHub Discussions |
 | 채택한 결정과 이유 | main에 병합한 PR의 결정 근거와 리뷰 이력 |
+| 목표와 기한 | Milestone 제목과 Due date |
+| 배경·성공 기준·공통 근거·달성 결과 | Milestone 설명 |
+| AI가 제안한 업무 | Projects의 AI Suggest 열에 있는 초안 |
 | 업무 범위·완료 조건·결과·담당자 | Issue 본문과 Assignees |
 | 선행 업무 | Issue의 Relationships → Blocked by |
 | 팀의 진행 단계 | Projects의 Status. Issue의 open/closed는 검토 대상 선별에 사용 |
@@ -120,6 +123,18 @@ GitHub Pages의 게시 원본은 **GitHub Actions**다. [Wiki checks](.github/wo
 | 개인 조사와 제안 초안 | 팀 저장소 밖의 개인 디렉터리 |
 
 GitHub가 제공하는 관계는 필요할 때 조회한다. 그래프와 인용 횟수는 매번 계산한다. 운영 데이터에 이슈 상태나 승인자 사본을 저장하지 않는다.
+
+### 목표에서 업무까지
+
+[목표 양식과 처리 절차](.agents/skills/team-task/SKILL.md#목표-정하기)에 따라 목표를 정하면 팀원 AI가 필요한 일을 기존 업무와 대조한다. AI Suggest에 초안을 놓고 팀에서 채택한 항목을 Issue로 전환한 뒤 목표를 선택한다. 한 업무의 완료 조건은 한 가지 결과에 집중한다.
+
+| AI Suggest | Backlog | Ready | In Progress | Blocked | Done |
+| --- | --- | --- | --- | --- | --- |
+| AI가 제안한 초안 | 팀에서 채택 | 착수 조건 충족 | 진행 중 | 진행을 막는 사유 발생 | 결과 검증 완료 |
+
+모든 업무가 끝나면 목표의 성공 기준을 직접 확인한다. 예를 들어 응답 시간 단축이 목표라면 최적화 작업이 끝난 뒤 같은 조건에서 응답 시간을 다시 측정해 달성 여부를 판단한다.
+
+`--github`로 불러온 Issue의 Milestone 번호 7은 그래프에서 `M-7`로 보인다. 목표 설명의 `## 근거`에 연결한 지식·출처·결정이 바뀌면 해당 목표의 열린 업무와 그 후속 업무를 검토한다. 목표 설명의 직접 편집은 팀원 AI가 재조회 시 확인한다. 공개 Pages는 실시간 GitHub 업무를 불러오지 않는다.
 
 ## 팀에서 쓰는 순서
 
@@ -133,7 +148,7 @@ GitHub가 제공하는 관계는 필요할 때 조회한다. 그래프와 인용
 - viewer | K-206.output | 브라우저에서 바로 열 수 있는 HTML로 배포한다.
 ```
 
-4. Issue의 `## 근거` 아래에 필요한 ID만 적는다. 저장 방식만 필요하면 `K-201.storage`, 해당 결정 전체가 필요하면 `PR-18/storage`를 사용한다. `K-201`은 해당 객체 전체에 의존한다는 뜻이다.
+4. Issue를 Milestone에 연결하고 `## 근거`에는 업무에만 필요한 추가 ID를 적는다. 저장 방식만 필요하면 `K-201.storage`, 해당 결정 전체가 필요하면 `PR-18/storage`를 사용한다. `K-201`은 해당 객체 전체에 의존한다는 뜻이다.
 5. PR 검사에서 영향 후보를 읽고 실제 충돌 여부를 판단한다. 보류가 필요하면 Projects에서 상태를 변경하고 Issue에 원인 PR을 남긴다. 다른 보류 사유가 남아 있는지도 확인한다.
 
 ## 도메인 모델
