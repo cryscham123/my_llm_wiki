@@ -27,7 +27,9 @@ jobs:
           python3 -B -m unittest discover -s tests -v
           node --check viewer/graph.js
       - name: Build standalone 3D explorer
-        run: python3 -B viewer/build.py --examples
+        env:
+          GRAPH_PROJECT_NAME: ${{ vars.GRAPH_PROJECT_NAME }}
+        run: python3 -B viewer/build.py --project projects/team-wiki --examples --name "$GRAPH_PROJECT_NAME"
       - uses: actions/upload-artifact@v7
         with:
           name: knowledge-graph-3d
@@ -46,3 +48,31 @@ jobs:
             --proposal-event "$GITHUB_EVENT_PATH" | tee "$RUNNER_TEMP/report"
           echo '### 변경 영향' >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/- /' "$RUNNER_TEMP/report" >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare public HTML only
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: install -Dm644 dist/index.html "$RUNNER_TEMP/pages/index.html"
+      - name: Package GitHub Pages site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    name: Deploy 3D graph
+    needs: wiki
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified HTML
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -6,7 +6,7 @@
 
 ## 그래프에서 확인하기
 
-1. **공유 지식 시스템**에서 ‘지식 그래프’를 선택한다. 상세 패널의 속성, 출처와 연결된 노드를 따라간다.
+1. **공유 지식 시스템**에서 ‘지식 그래프’를 선택한다. 상세 패널에서 **그래프 뷰어 → 지식 그래프**를 누르면 그래프 뷰어로 이동한다. 어디서 보든 화살표는 원래 관계의 방향을 유지하고, 밝은 이름은 이동할 노드를 가리킨다.
 2. 상단에서 **스마트팩토리 · 예제**를 선택하고 ‘최소 지지율’을 검색한다. **변경 영향**을 누르면 지지 판정 기준과 후속 업무가 강조된다. 팔레트 부피만 계산하는 업무는 제외된다. 예제의 PR과 Issue는 전파를 시험하기 위한 가상 데이터다.
 3. 드래그로 회전하고 휠로 확대한다. Shift를 누른 채 드래그하면 이동한다. 상단의 2D·3D 전환, 유형별 필터와 하단의 자동 회전·화면 맞춤을 사용할 수 있다. 모바일에서는 노드를 탭하고 두 손가락으로 확대한다.
 
@@ -45,7 +45,13 @@ python3 viewer/build.py --project ../my-project --name "우리 팀" --output dis
 
 ### 배포
 
-Pages의 게시 원본은 `gh-pages` 브랜치의 루트다. 공개할 때는 `python3 viewer/build.py --examples`를 실행하고 검토한 `dist/index.html`만 해당 브랜치의 `index.html`에 반영한다. `.nojekyll`은 유지한다. Actions의 검사와 HTML 생성은 자동이고 공개 사이트 반영은 별도 단계다.
+GitHub Pages의 게시 원본은 **GitHub Actions**다. [Wiki checks](.github/workflows/wiki.yml)가 main에 반영된 변경을 검사하고, 성공하면 생성한 `index.html` 한 파일만 게시한다. PR에서는 미리보기 파일만 생성한다.
+
+공개 빌드에는 `projects/team-wiki/`와 두 예제가 들어간다. 이 경로의 자료는 출처 본문도 함께 공개된다. 개인 기록과 GitHub 실시간 업무는 읽지 않는다. 브라우저에 보이는 내용은 마지막 성공 빌드의 스냅샷이다.
+
+- **재배포** — Actions → Wiki checks → Run workflow에서 main을 선택한다.
+- **화면의 이름** — Settings → Secrets and variables → Actions → Variables에 `GRAPH_PROJECT_NAME`을 지정한 뒤 재배포한다. 변수가 비어 있으면 기본 이름 ‘공유 지식 시스템’을 사용한다.
+- **사이트 주소** — 저장소 Settings → Pages에서 소유한 도메인을 연결할 수 있다. [GitHub 도메인 설정 안내](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
 
 ## 어디에 한 번만 기록하나
 

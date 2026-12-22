@@ -23,6 +23,9 @@ class ViewerTests(unittest.TestCase):
             for a, b, _ in group["links"]:
                 self.assertTrue({a, b} <= ids)
         self.assertIn(["#4", "#5", "선행 업무"], sample["links"])
+        self.assertIn(["K-206", "K-201", "시각화"], system["links"])
+        self.assertIn(["S-201", "K-201", "뒷받침"], system["links"])
+        self.assertNotIn(["K-201", "K-206", "시각화"], system["links"])
 
     def test_field_impact_matches_engine(self):
         data = build.example(wiki.FACTORY, "실습")

@@ -275,7 +275,17 @@ function detail(){
   const other=pairs.filter(e=>!attrs.includes(e));
   if(other.length){
     const box=section("연결된 노드",other.length);
-    for(const e of other)row(box,e.a===p?e.b:e.a,(e.a===p?"→ ":"← ")+e.label);
+    for(const {a,b,label} of other){
+      const next=a===p?b:a,button=el("button","relation");
+      const endpoint=n=>el("span",n===p?"current":"neighbor",n.title);
+      const path=el("span","path");
+      path.append(endpoint(a),el("span","arrow","→"),endpoint(b));
+      button.title=a.title+" → "+b.title+" · "+label+" · "+next.id+" 열기";
+      button.setAttribute("aria-label",a.title+"에서 "+b.title+" 방향, "+label+". "+next.title+" 열기");
+      button.append(path,el("small","",label));
+      button.onclick=()=>choose(next,true);
+      box.append(button);
+    }
   }
   if(mode==="impact"){
     const tasks=nodes.filter(n=>n.kind==="task"&&affected.has(n.id)&&n!==p);

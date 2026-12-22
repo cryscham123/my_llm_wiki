@@ -13,7 +13,7 @@
   "evidence": [
     "S-204"
   ],
-  "confidence": "그래프는 생성 시점의 스냅샷이다. 최신 데이터를 보려면 다시 생성한다.",
+  "confidence": "그래프는 빌드 시점의 스냅샷이다. main의 검사에 통과하면 GitHub Actions가 공개 HTML을 다시 생성해 Pages에 배포한다.",
   "relations": {
     "visualizes": [
       "K-201"
