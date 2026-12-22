@@ -1,0 +1,5 @@
+[
+  {"number": 11, "state":"open", "title":"강당 접수 화면", "body":"## 근거\nK-001\n\n## 완료 기준\n승인 전 대기 상태 표시"},
+  {"number": 12, "state":"open", "title":"강당 메일 발송", "body":"## 근거\nPR-8/mail\n\n## 완료 기준\n승인 후 확정 메일 1건 발송"},
+  {"number": 13, "state":"open", "title":"검색창 개선", "body":"## 근거\nS-002\n\n## 완료 기준\n강당 이름으로 검색 가능"}
+]

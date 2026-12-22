@@ -1,0 +1,5 @@
+{
+  "id":"K-001", "type":"BookingRule", "asOf":"2026-01-01",
+  "scope":"가상 강당", "properties":{"needsApproval":true},
+  "evidence":["S-001"], "confidence":"가상 지침 4조에 명시됐다.", "relations":{}
+}

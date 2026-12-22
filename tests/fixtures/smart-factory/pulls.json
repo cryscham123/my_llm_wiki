@@ -1,0 +1,4 @@
+[
+  {"number": 9, "merged_at":"2026-12-07T00:00:00Z","base":{"ref":"main"},
+   "body":"## 결정 근거\n- support | K-102.minSupportRatio, K-102.centerInSupportHull | 면적과 중심 조건을 함께 확인한다.\n- volume | K-103.width, K-103.depth, K-103.maxHeight | 팔레트 유효 공간으로 부피를 계산한다."}
+]

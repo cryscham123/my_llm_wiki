@@ -1,0 +1,9 @@
+{
+  "KnowledgeGraph":"지식 그래프", "DomainSchema":"도메인 스키마", "Evidence":"근거 자료",
+  "ImpactAnalysis":"영향 분석", "GitHubLinks":"GitHub 연동", "GraphViewer":"그래프 뷰어",
+  "granularity":"추적 단위", "storage":"저장 방식", "fieldTypes":"자료형", "constraints":"제약 조건",
+  "format":"파일 형식", "assessment":"평가 항목", "comparison":"비교 기준", "taskScope":"업무 범위",
+  "adoption":"채택 조건", "dependency":"선행 관계", "dimensions":"보기 모드", "output":"출력 형식",
+  "validatedBy":"검증 기준", "groundedIn":"근거", "traces":"추적 대상", "joins":"업무 연결",
+  "visualizes":"시각화", "highlights":"강조 표시"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "K-206",
+  "type": "GraphViewer",
+  "asOf": "2026-12-22",
+  "scope": "원본에서 생성한 그래프를 회전하고, 노드의 직접 연결과 변경 영향을 탐색한다.",
+  "properties": {
+    "dimensions": [
+      "3D",
+      "2D"
+    ],
+    "output": "단일 HTML"
+  },
+  "evidence": [
+    "S-204"
+  ],
+  "confidence": "그래프는 빌드 시점의 스냅샷이다. main의 검사에 통과하면 GitHub Actions가 공개 HTML을 다시 생성해 Pages에 배포한다.",
+  "relations": {
+    "visualizes": [
+      "K-201"
+    ],
+    "highlights": [
+      "K-204"
+    ]
+  }
+}

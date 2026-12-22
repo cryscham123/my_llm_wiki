@@ -1,0 +1,14 @@
+{
+  "id": "K-102",
+  "type": "PalletizingPolicy",
+  "asOf": "2026-12-07",
+  "scope": "실습용 적재 계획에서 적층하는 경우의 기하학적 판정. 상자 중심은 지지 접점의 볼록껍질 안에 있어야 한다. 실제 무게중심과 전도 안정성은 별도 관찰이 필요하다.",
+  "properties": {
+    "minSupportRatio": 0.7,
+    "minGap": 30,
+    "centerInSupportHull": true
+  },
+  "evidence": ["S-102"],
+  "confidence": "당일 설정과 판정 함수의 면적 및 중심 조건을 대조했다. 다른 프로필에는 재확인이 필요하다.",
+  "relations": {"appliesTo": ["K-103"]}
+}

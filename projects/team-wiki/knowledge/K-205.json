@@ -1,0 +1,15 @@
+{
+  "id": "K-205",
+  "type": "GitHubLinks",
+  "asOf": "2026-12-22",
+  "scope": "결정은 병합된 PR에서, 업무의 근거와 의존성은 GitHub Issue에서 읽는다.",
+  "properties": {
+    "adoption": "main 병합",
+    "dependency": "Blocked by"
+  },
+  "evidence": [
+    "S-203"
+  ],
+  "confidence": "PR의 결정 근거와 Issue의 근거 항목에 명시한 연결만 읽는다.",
+  "relations": {}
+}

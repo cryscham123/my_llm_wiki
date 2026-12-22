@@ -1,0 +1,4 @@
+[
+  {"number": 8, "merged_at": "2026-01-02T00:00:00Z", "base":{"ref":"main"},
+   "body":"## 결정 근거\n- mail | K-001.needsApproval | 관리자 승인 후 확정 메일을 보낸다."}
+]

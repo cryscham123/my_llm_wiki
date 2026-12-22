@@ -1,0 +1,15 @@
+{
+  "id": "K-203",
+  "type": "Evidence",
+  "asOf": "2026-12-22",
+  "scope": "지식이 어떤 자료에서 나왔는지, 자료를 어디까지 신뢰할 수 있는지 기록한다.",
+  "properties": {
+    "format": "Markdown",
+    "assessment": "출처 평가"
+  },
+  "evidence": [
+    "S-201"
+  ],
+  "confidence": "출처 평가는 자료에 대한 판단이고, 확신 근거는 해당 자료가 주장을 지지하는 이유다.",
+  "relations": {}
+}

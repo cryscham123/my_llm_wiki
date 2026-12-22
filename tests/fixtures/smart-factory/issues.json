@@ -1,0 +1,7 @@
+[
+ {"number": 1, "state":"open", "title":"송장 대조","body":"## 근거\nK-101"},
+ {"number": 2, "state":"open", "title":"권역별 집계","body":"## 근거\nK-101.registeredCount","blocked_by":[1]},
+ {"number": 3, "state":"open", "title":"공간 부피 계산","body":"## 근거\nPR-9/volume"},
+ {"number": 4, "state":"open", "title":"지지 조건 검토","body":"## 근거\nPR-9/support"},
+ {"number": 5, "state":"open", "title":"배치 결과 비교","body":"## 근거\nK-102.minGap","blocked_by":[4]}
+]

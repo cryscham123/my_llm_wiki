@@ -1,0 +1,10 @@
+{
+  "id": "K-103",
+  "type": "Pallet",
+  "asOf": "2026-12-07",
+  "scope": "12월 7일 실습에서 계획에 사용한 팔레트의 유효 공간.",
+  "properties": {"width": 300, "depth": 300, "maxHeight": 180},
+  "evidence": ["S-102"],
+  "confidence": "당일 작업본의 설정값을 확인했다. 이전 실습의 치수와 혼용하지 않는다.",
+  "relations": {}
+}
