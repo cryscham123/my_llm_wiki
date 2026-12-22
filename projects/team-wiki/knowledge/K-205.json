@@ -2,7 +2,7 @@
   "id": "K-205",
   "type": "GitHubLinks",
   "asOf": "2026-12-22",
-  "scope": "팀원 AI가 작업을 시작할 때 PR의 검토 요청과 회신을 확인한다. 결정은 병합된 PR에서, 업무의 근거와 의존성은 GitHub Issue에서 읽는다.",
+  "scope": "팀원 AI는 작업 시작·재개 시 검토 요청과 회신을 읽고, 관련 변경을 발견하거나 완료를 처리하기 전에 다시 확인한다. 결정은 병합된 PR에서, 업무의 근거와 의존성은 GitHub Issue에서 읽는다.",
   "properties": {
     "adoption": "main 병합",
     "dependency": "Blocked by"
