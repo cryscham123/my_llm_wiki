@@ -23,9 +23,28 @@ python3 team_init.py ../library --repo octo/library --name "동아리 도서관"
 
 ### 사람이 읽는 Wiki와 지식 그래프
 
-[GitHub Wiki](https://github.com/cryscham123/my_llm_wiki/wiki)에는 팀원 AI가 정리한 지식의 설명, 근거 링크, 기본 브랜치에 병합된 결정 이유가 표시된다. Actions가 검증된 원본으로 Home의 자동 영역만 다시 만든다. 이 과정에 별도의 모델 호출이나 API 키는 필요 없다. 지식이 비어 있으면 시작 안내만 표시한다.
+[GitHub Wiki](https://github.com/cryscham123/my_llm_wiki/wiki)에서 읽고 싶은 문서를 고른다. Home에는 문서별 안내와 결정 이력, 아직 문서에 포함되지 않은 지식이 나온다. 각 문서는 원자료와 해당 절에 사용한 지식으로 연결된다.
 
-첫 문서가 없다면 GitHub에서 Home을 한 번 저장한다. 직접 쓴 문장은 `<!-- team-wiki:start -->`와 `<!-- team-wiki:end -->` 사이를 피해서 작성한다. 그 밖의 문장과 다른 페이지는 보존한다. 두 표시가 잘못 짝지어지면 갱신을 멈춘다.
+팀원 AI가 [여섯 가지 양식](.agents/skills/team-knowledge/templates)을 참고해 [설명 문서](projects/team-wiki/wiki-pages)를 작성한다. 추가 프로젝트에서는 저장소 루트의 `wiki-pages/`를 쓴다. 근거가 있는 주제부터 만들고, 같은 유형을 여러 문서로 나눌 수 있다. [작성 방법](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)
+
+| 문서 유형 | 독자가 하려는 일 |
+| --- | --- |
+| 프로젝트 개요 | 문제와 범위 파악 |
+| 요구사항 정의서 | 기대하는 동작과 인수 기준 확인 |
+| 도메인 지식 | 공통 용어와 가정 이해 |
+| 설계서 | 구성 요소의 역할, 처리 순서와 남은 쟁점 확인 |
+| 기술 조사 및 실험 보고서 | 대안 비교, 실험 조건과 결과 해석 |
+| 사용 및 개발 가이드 | 작업 재현과 성공 여부 확인 |
+
+Actions가 PR에서 문서 형식과 근거 ID를 검사한다. 참조한 지식이나 출처가 바뀌면 재검토할 문서를 경고로 표시한다. 서술과 도표는 팀원 AI가 검토하고, 병합 후에는 별도 모델 호출 없이 목차, 인용한 설명, 상태, 근거 링크를 갱신한다.
+
+```sh
+python3 -B -m engine.wiki_home --repo cryscham123/my_llm_wiki --check
+```
+
+로그인한 GitHub CLI로 미리 볼 때는 `--check` 대신 `--home "$TEMP_DIR/Home.md"`를 사용한다. TEMP_DIR은 미리 만든 빈 임시 폴더다. 생성 파일은 Home과 `Team-*.md`다.
+
+첫 문서가 없다면 GitHub에서 Home을 한 번 저장한다. 직접 쓴 문장은 `<!-- team-wiki:start -->`와 `<!-- team-wiki:end -->` 사이를 피해서 작성한다. 그 밖의 문장과 다른 페이지는 보존한다. 원본 문서를 제거하면 기존 자동 문서에 보관 안내를 남긴다. 두 표시가 잘못 짝지어지면 갱신을 멈춘다.
 
 Pages의 그래프에는 지식과 출처 본문이 포함된다. 공개 범위를 먼저 확인한다. 새 프로젝트의 배포 변수는 `TEAM_WIKI_PAGES`와 `TEAM_WIKI_SYNC`다. 기존 Pages 주소와 도메인은 변경하지 않는다.
 
