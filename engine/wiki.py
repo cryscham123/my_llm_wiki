@@ -216,7 +216,7 @@ def main():
             return json.loads(path.read_text(encoding="utf-8")) if path else None
         issues, pulls = rows(args.issues, "issues.json"), rows(args.pulls, "pulls.json")
     if pulls is not None:
-        pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == "main"
+        pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == gh.DEFAULT_BRANCH
                  and project_pull(root, pr, graph)]
     gh.attach(graph, root, pulls, issues)
     if args.action == "lint":

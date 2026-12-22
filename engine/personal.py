@@ -98,7 +98,7 @@ def main():
         return
     if args.reviewed != stamp:
         raise ValueError("공유 문안 재확인 필요")
-    if git("branch", "--show-current") in ("", "main", "master"):
+    if git("branch", "--show-current") in ("", "main", "master", wiki.gh.DEFAULT_BRANCH):
         raise ValueError("제안 브랜치에서 실행하세요")
     root = wiki.project_root()
     parent = root / wiki.FOLDERS[args.target[0]]

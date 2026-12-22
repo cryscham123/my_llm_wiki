@@ -1,0 +1,17 @@
+{
+  "id": "K-207",
+  "type": "ProjectSetup",
+  "asOf": "2026-12-22",
+  "scope": "새 프로젝트와 기존 Git 저장소에 네 협업 스킬, 지식 검사와 그래프 생성을 적용한다. 기존 문서와 팀별 설정을 확인한 뒤 필요한 경로만 추가한다.",
+  "properties": {
+    "initialData": "빈 온톨로지와 출처·지식 폴더",
+    "publishByDefault": false
+  },
+  "evidence": ["S-205"],
+  "confidence": "임시 저장소에서 초기화와 재실행을 검증했다. 원격 보드와 사이트 생성은 모의 응답으로 확인했다.",
+  "relations": {
+    "initializes": ["K-202"],
+    "configures": ["K-205"],
+    "bundles": ["K-206"]
+  }
+}

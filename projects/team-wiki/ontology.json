@@ -1,5 +1,6 @@
 {
   "types": {
+    "ProjectSetup": {"initialData":{"type":"string"},"publishByDefault":{"type":"boolean"}},
     "KnowledgeGraph": {"granularity":{"type":"string"},"storage":{"type":"string"}},
     "DomainSchema": {"fieldTypes":{"type":"strings"},"constraints":{"type":"strings"}},
     "Evidence": {"format":{"type":"string"},"assessment":{"type":"string"}},
@@ -8,6 +9,9 @@
     "GraphViewer": {"dimensions":{"type":"strings"},"output":{"type":"string"}}
   },
   "relations": {
+    "initializes":{"from":"ProjectSetup","to":"DomainSchema","required":true},
+    "configures":{"from":"ProjectSetup","to":"GitHubLinks","required":true},
+    "bundles":{"from":"ProjectSetup","to":"GraphViewer","required":true},
     "validatedBy":{"from":"KnowledgeGraph","to":"DomainSchema","required":true},
     "groundedIn":{"from":"KnowledgeGraph","to":"Evidence","required":true},
     "traces":{"from":"ImpactAnalysis","to":"KnowledgeGraph","required":true},
