@@ -50,20 +50,35 @@ class SetupTests(unittest.TestCase):
         self.assertIn("TEAM_WIKI_SYNC", repr(self.gh.call_args_list))
         self.assertNotIn("project', 'create", repr(self.gh.call_args_list))
 
-    def test_only_new_board_status_is_configured(self):
+    def test_link_create_and_status_kanban(self):
         new = dict(id="board-5", number=5, url="link")
-        options = [{"name": n} for n in ("Backlog", "Ready", "In Progress", "Blocked", "Done")]
-        self.responses(META, self.links(), {"totalCount": 0, "projects": []}, new,
-                       {"fields": [{"name": "Status", "id": "status-5"}]},
-                       {"data": {"updateProjectV2Field": {"projectV2Field": {"options": options}}}},
-                       {}, self.links(new), dict(META, has_discussions=True))
+        empty = dict(closed=False, items={"totalCount": 0}, field={"id": "status-5", "options": []},
+                     views={"nodes": [], "pageInfo": {"hasNextPage": False}})
+        options = [{"name": n} for n in ("AI Suggest", "Backlog", "Ready", "In Progress", "Blocked", "Done")]
+        view = dict(layout="BOARD_LAYOUT", number=3, verticalGroupByFields={"nodes": [{"id": "status-5"}]})
+        ready = dict(empty, field=dict(id="status-5", options=options),
+                     views=dict(pageInfo={"hasNextPage": False}, nodes=[view]))
+        self.responses(dict(META, owner={"node_id": "owner"}, node_id="repo"), self.links(),
+                       {"totalCount": 0, "projects": []}, {"data": {"createProjectV2": {"projectV2": new}}},
+                       self.links(new), {"data": {"node": empty}}, {"data": {}}, {"data": {}},
+                       {"data": {"node": ready}}, dict(META, has_discussions=True))
         setup.setup(REPO, True, collaboration=True, no_publish=True)
         calls = self.gh.call_args_list
-        mutation = calls[5].kwargs["payload"]["variables"]
+        self.assertEqual(calls[3].kwargs["payload"]["variables"]["repo"], "repo")
+        mutation = calls[6].kwargs["payload"]["variables"]
         self.assertEqual(mutation["field"], "status-5")
         self.assertEqual([o["name"] for o in mutation["options"]], [o["name"] for o in options])
-        self.assertEqual(calls[6].args, ("project", "link", "5", "--owner", "octo", "--repo", REPO))
+        self.assertIn("BOARD_LAYOUT", calls[7].kwargs["payload"]["query"])
         self.assertIn("has_discussions=true", calls[-1].args)
+
+    def test_existing_status_ids_and_custom_options(self):
+        previous = [dict(name=n, id=str(i)) for i, n in enumerate(list(setup.STATES)[1:])]
+        saved = setup.status_options(previous)
+        self.assertEqual(saved[1:], previous)
+        self.assertEqual(saved[0]["name"], "AI Suggest")
+        self.assertEqual(setup.status_options(saved), saved)
+        with self.assertRaisesRegex(ValueError, "사용자 지정"):
+            setup.status_options([{"name": "Local"}])
 
     def test_partial_setup_does_not_duplicate_a_board(self):
         self.responses(META, self.links(), {"totalCount": 1, "projects": [{"title": "alpha · Team Wiki"}]})

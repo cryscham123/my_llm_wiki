@@ -28,11 +28,13 @@ case "$1" in
   user) echo "{\\"login\\":\\"$LOGIN\\"}" | jq -r "$3" ;;
   repos/team/wiki/commits/main) echo '{"sha":"abcd"}' | jq -r "$3" ;;
   repos/team/wiki/pulls\\?state=open\\&per_page=100) test "$paged" = 1; jq -c "$3" pulls ;;
+  repos/team/wiki/milestones\\?state=open\\&per_page=100) test "$paged" = 1; jq -c "$3" milestones ;;
   repos/team/wiki/issues\\?state=open\\&per_page=100) test "$paged" = 1; jq -c "$3" issues ;;
   *) exit 64 ;;
 esac
 """)
         cli.chmod(0o700)
+        (self.root / "milestones").write_text("[]")
         self.pr = {"number": 18, "user": {"login": "alice"}, "head": {"sha": "1111"},
                    "requested_reviewers": [{"login": "bob"}], "requested_teams": []}
         (self.root / "issues").write_text(json.dumps([
@@ -58,6 +60,19 @@ esac
         self.pr.update(head={"sha": "2222"}, requested_reviewers=[{"login": "bob"}])
         self.assertEqual(rows("bob")[0]["head"], "2222")
         self.assertEqual(rows("bob")[0]["group"], "review")
+
+    def test_goal_without_tasks_and_unassigned_task(self):
+        (self.root / "milestones").write_text('[{"number":4,"title":"검증"}]')
+        (self.root / "issues").write_text('[{"number":8,"assignees":[],"milestone":null},'
+                                          '{"number":9,"assignees":[],"milestone":{"number":6,"state":"closed"}}]')
+        result = self.pull("bob")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
+        self.assertEqual(rows[1]["objective"], 4)
+        self.assertIsNone(rows[2]["milestone"])
+        self.assertEqual(rows[3]["milestone"]["state"], "closed")
+        (self.root / "milestones").unlink()
+        self.assertNotEqual(self.pull("bob").returncode, 0)
 
     def test_partial_read_or_bad_repository_is_not_success(self):
         (self.root / "issues").unlink()

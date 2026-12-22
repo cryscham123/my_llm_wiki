@@ -74,7 +74,14 @@ def require_new_target(target):
 
 def verify_owner(repo):
     owner = repo.split("/", 1)[0]
-    login = command(["gh", "api", "user", "--jq", ".login"], capture=True).stdout.strip()
+    response = command(["gh", "api", "-i", "user", "--jq", ".login"], capture=True).stdout
+    login = response.strip().splitlines()[-1]
+    # Classic tokens expose scopes. Fine-grained tokens rely on the actual API check.
+    for line in response.splitlines():
+        if line.lower().startswith("x-oauth-scopes:"):
+            scopes = {v.strip() for v in line.partition(":")[2].split(",")}
+            if "project" not in scopes:
+                raise ValueError("새 보드 생성에 project 쓰기 권한이 필요합니다. gh auth refresh -h github.com -s project")
     if login.lower() != owner.lower():
         raise ValueError(f"로그인 계정 {login!r}과 저장소 소유자 {owner!r}가 다릅니다")
 
@@ -87,8 +94,6 @@ def create_repository(args, target):
     paths = [path for path in created.split("\0") if path]
     if ".github/workflows/team-wiki.yml" not in paths or "engine/wiki_home.py" not in paths:
         raise ValueError("초기 파일의 Git 제외 설정을 확인하세요")
-    if not paths:
-        raise ValueError("커밋할 새 파일이 없습니다")
     command(["git", "add", "--", *paths], cwd=target)
     command(["git", "commit", "-m", "Initialize team wiki"], cwd=target)
     visibility = "--" + args.create

@@ -1,8 +1,8 @@
 {
   "id": "K-205",
   "type": "GitHubLinks",
-  "asOf": "2026-12-22",
-  "scope": "팀원 AI는 작업 시작·재개 시 검토 요청과 회신을 읽고, 관련 변경을 발견하거나 완료를 처리하기 전에 다시 확인한다. 결정은 병합된 PR에서, 업무의 근거와 의존성은 GitHub Issue에서 읽는다.",
+  "asOf": "2026-12-23",
+  "scope": "목표의 성공 기준과 근거는 Milestone에 둔다. 팀원 AI는 검토 요청과 목표를 조회하고 빠진 업무를 칸반의 AI Suggest에 초안으로 제안한다. 채택한 업무를 Issue로 전환해 목표에 연결한다. 업무가 끝나면 성공 기준을 검증해 목표 달성 여부를 판단한다.",
   "properties": {
     "adoption": "main 병합",
     "dependency": "Blocked by"
@@ -10,6 +10,6 @@
   "evidence": [
     "S-203"
   ],
-  "confidence": "PR의 결정 근거와 Issue의 근거 항목에 명시한 연결만 읽는다.",
+  "confidence": "병합된 PR과 Milestone·Issue에 명시한 근거, 선행 업무를 읽어 변경 영향을 추적한다.",
   "relations": {}
 }

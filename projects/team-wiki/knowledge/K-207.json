@@ -1,14 +1,14 @@
 {
   "id": "K-207",
   "type": "ProjectSetup",
-  "asOf": "2026-12-22",
-  "scope": "team_init.py로 팀 위키를 설치한다. 공개 저장소의 GitHub 설정을 적용하면 Pages에 그래프를 게시하고 Wiki Home의 자동 영역에 지식과 결정 근거를 정리한다. 로컬 설치와 비공개 저장소는 자동 공개 대상에서 제외한다.",
+  "asOf": "2026-12-23",
+  "scope": "team_init.py로 팀 위키를 설치한다. GitHub 협업 설정 시 연결된 보드가 없으면 여섯 상태의 칸반을 만들고 저장소에 연결한다. 공개 저장소의 GitHub 설정을 적용하면 Pages에 그래프를 게시하고 Wiki Home의 자동 영역에 지식과 결정 근거를 정리한다. 로컬 설치와 비공개 저장소는 자동 공개 대상에서 제외한다.",
   "properties": {
     "initialData": "빈 온톨로지와 출처·지식 폴더",
     "publishByDefault": true
   },
   "evidence": ["S-205"],
-  "confidence": "임시 저장소에서 초기화와 재실행을 검증했다. 원격 보드 생성은 모의 응답으로 확인했다. 기존 Pages와 사용자가 기록한 Wiki 본문은 유지한다.",
+  "confidence": "임시 저장소에서 초기화와 재실행을 검증했다. 실제 GitHub에서 보드 생성·연결과 기존 상태 ID 보존을 확인했다. 기존 Pages와 사용자가 기록한 Wiki 본문은 유지한다.",
   "relations": {
     "initializes": ["K-202"],
     "configures": ["K-205"],

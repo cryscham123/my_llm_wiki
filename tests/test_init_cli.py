@@ -36,11 +36,19 @@ class InitCliTests(unittest.TestCase):
                       "--name", "Alpha", "--apply"])
         validate.assert_called_once_with(self.target.absolute())
 
+    def test_read_only_projects_scope_stops_before_creating_repo(self):
+        with patch.object(cli, "command") as run:
+            run.return_value.stdout = "X-Oauth-Scopes: repo, read:project\r\n\r\nocto\n"
+            with self.assertRaisesRegex(ValueError, "project 쓰기 권한"):
+                cli.main([str(self.target), "--repo", "octo/alpha", "--create", "public", "--apply"])
+            self.assertEqual(run.call_count, 1)
+            self.assertFalse(self.target.exists())
+
     def test_explicit_new_public_create(self):
         files = ".github/workflows/team-wiki.yml\0engine/wiki_home.py\0"
         with patch.object(cli, "command") as run, patch.object(cli, "validate"), \
                 patch.object(cli, "git_output", return_value=files):
-            run.return_value.stdout = "octo"
+            run.return_value.stdout = "X-Oauth-Scopes: repo, project\r\n\r\nocto\n"
             with patch.object(cli, "remote_workflow_ready"):
                 cli.main([str(self.target), "--repo", "octo/alpha", "--create", "public", "--apply"])
         calls = [c.args[0] for c in run.call_args_list]

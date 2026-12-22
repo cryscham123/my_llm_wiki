@@ -20,8 +20,42 @@ mutation($field:ID!, $options:[ProjectV2SingleSelectFieldOptionInput!]!) {
     projectV2Field { ... on ProjectV2SingleSelectField { options {name} } }
   }
 }"""
-STATES = {"Backlog": "GRAY", "Ready": "YELLOW", "In Progress": "BLUE",
-          "Blocked": "RED", "Done": "GREEN"}
+CREATE = """
+mutation($owner:ID!, $repo:ID!, $title:String!) {
+  createProjectV2(input:{ownerId:$owner,repositoryId:$repo,title:$title}) {
+    projectV2 { id number title url }
+  }
+}"""
+DETAIL = """
+query($id:ID!) {
+  node(id:$id) { ... on ProjectV2 {
+    closed
+    items(first:1) { totalCount }
+    field(name:"Status") { ... on ProjectV2SingleSelectField {
+      id options { id name color description }
+    } }
+    views(first:100) {
+      pageInfo { hasNextPage }
+      nodes { number layout verticalGroupByFields(first:5) {
+        nodes { ... on ProjectV2SingleSelectField { id } }
+      } }
+    }
+  } }
+}"""
+BOARD = """
+mutation($id:ID!) {
+  createProjectV2View(input:{projectId:$id, name:"업무 상태", layout:BOARD_LAYOUT}) {
+    projectV2View { number }
+  }
+}"""
+STATES = {
+    "AI Suggest": ("PURPLE", "팀이 검토할 AI 업무 초안"),
+    "Backlog": ("GRAY", "채택한 업무"),
+    "Ready": ("BLUE", "바로 착수할 수 있는 업무"),
+    "In Progress": ("YELLOW", "진행 중"),
+    "Blocked": ("RED", "변경안 또는 선행 조건 확인 필요"),
+    "Done": ("GREEN", "증거 확인 완료"),
+}
 
 
 def gh(*args, payload=None):
@@ -43,27 +77,77 @@ def boards(repo):
     return projects["nodes"]
 
 
-def new_board(repo):
+def graphql(query, **variables):
+    result = json.loads(gh("api", "graphql", "--input", "-",
+                           payload={"query": query, "variables": variables}))
+    if result.get("errors"):
+        raise ValueError("Projects 요청 실패 · 권한 및 보드 상태 확인 필요")
+    return result["data"]
+
+
+def status_options(current, *, fresh=False):
+    # Include the original option IDs so existing assignments remain intact.
+    previous = {item["name"]: item for item in current}
+    if not fresh and set(previous) not in (set(STATES), set(STATES) - {"AI Suggest"}):
+        raise ValueError("사용자 지정 Status 유지 · 자동 변경 중단")
+    if not fresh:
+        color, description = STATES["AI Suggest"]
+        if "AI Suggest" in previous:
+            return current
+        return [dict(name="AI Suggest", color=color, description=description), *current]
+    return [previous.get(name, dict(name=name, color=color, description=description))
+            for name, (color, description) in STATES.items()]
+
+
+def kanban_number(detail):
+    if detail["views"]["pageInfo"]["hasNextPage"]:
+        raise ValueError("보드 뷰 전체 목록 확인 필요")
+    for view in detail["views"]["nodes"]:
+        if view["layout"] == "BOARD_LAYOUT" and any(
+                field.get("id") == detail["field"]["id"]
+                for field in view["verticalGroupByFields"]["nodes"]):
+            return view["number"]
+    return None
+
+
+def configure_board(project, *, fresh=False):
+    detail = graphql(DETAIL, id=project["id"])["node"]
+    if detail["closed"] or (fresh and detail["items"]["totalCount"]):
+        raise ValueError("닫혀 있거나 초기화 중 업무가 추가된 보드 확인 필요")
+    status = detail["field"]
+    options = status_options(status["options"], fresh=fresh)
+    number = kanban_number(detail)
+    if options != status["options"]:
+        graphql(STATUS, field=status["id"], options=options)
+    if number is None:
+        graphql(BOARD, id=project["id"])
+    saved = graphql(DETAIL, id=project["id"])["node"]
+    actual = saved["field"]["options"]
+    if ([o["name"] for o in actual] != [o["name"] for o in options]
+            or any(o.get("id") and o["id"] != a["id"] for o, a in zip(options, actual))):
+        raise ValueError("Status 이름과 기존 열 ID 확인 필요")
+    number = kanban_number(saved)
+    if not number:
+        raise ValueError("Status 칸반의 그룹 기준 확인 필요")
+    print("업무 칸반", project["url"] + f"/views/{number}", flush=True)
+
+
+def new_board(repo, metadata):
     owner, name = repo.split("/")
     title = f"{name} · Team Wiki"
     listing = json.loads(gh("project", "list", "--owner", owner, "--closed", "--limit", "100", "--format", "json"))
     if listing["totalCount"] > len(listing["projects"]) or any(
             p["title"] == title for p in listing["projects"]):
         raise ValueError("기존 보드 확인 필요 · 자동 중복 생성을 중단합니다")
-    created = json.loads(gh("project", "create", "--owner", owner, "--title", title, "--format", "json"))
-    number = str(created["number"])
+    try:
+        created = graphql(CREATE, owner=metadata["owner"]["node_id"], repo=metadata["node_id"],
+                          title=title)["createProjectV2"]["projectV2"]
+    except subprocess.CalledProcessError as exc:
+        raise ValueError("Projects 생성 실패 · gh auth status로 project 쓰기 권한을 확인하세요") from exc
     print("신규 보드", created["url"], flush=True)
-    fields = json.loads(gh("project", "field-list", number, "--owner", owner, "--format", "json"))
-    status = next(f for f in fields["fields"] if f["name"] == "Status")
-    options = [{"name": name, "color": color, "description": ""} for name, color in STATES.items()]
-    result = json.loads(gh("api", "graphql", "--input", "-", payload={
-        "query": STATUS, "variables": {"field": status["id"], "options": options}}))
-    saved = result["data"]["updateProjectV2Field"]["projectV2Field"]["options"]
-    if [o["name"] for o in saved] != list(STATES):
-        raise ValueError("신규 보드 상태 확인 필요")
-    gh("project", "link", number, "--owner", owner, "--repo", repo)
     if not any(b["id"] == created["id"] for b in boards(repo)):
         raise ValueError("보드 연결 확인 필요")
+    configure_board(created, fresh=True)
 
 
 def setup(repo, apply=False, collaboration=False, pages=False, no_publish=False):
@@ -84,7 +168,10 @@ def setup(repo, apply=False, collaboration=False, pages=False, no_publish=False)
         print("Discussions", metadata["has_discussions"], "Issues", metadata["has_issues"])
         if apply:
             if not linked:
-                new_board(repo)
+                new_board(repo, metadata)
+            elif (len(linked) == 1 and linked[0].get("title") == repo.split("/")[1] + " · Team Wiki"
+                  and linked[0]["owner"]["login"].lower() == repo.split("/")[0].lower()):
+                configure_board(linked[0])
             if not metadata["has_discussions"] or not metadata["has_issues"]:
                 changed = api(path, "-X", "PATCH", "-F", "has_discussions=true", "-F", "has_issues=true")
                 if not (changed["has_discussions"] and changed["has_issues"]):
