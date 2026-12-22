@@ -23,13 +23,14 @@ python3 team_init.py ../library --repo octo/library --name "동아리 도서관"
 
 ### 사람이 읽는 Wiki와 지식 그래프
 
-[GitHub Wiki](https://github.com/cryscham123/my_llm_wiki/wiki)에서 읽고 싶은 문서를 고른다. Home에는 문서별 안내와 결정 이력, 아직 문서에 포함되지 않은 지식이 나온다. 각 문서는 원자료와 해당 절에 사용한 지식으로 연결된다.
+[GitHub Wiki](https://github.com/cryscham123/my_llm_wiki/wiki)에서 읽고 싶은 문서를 고른다. Home에는 문서별 안내와 결정 이력, 아직 문서에 포함되지 않은 지식이 나온다. 문서는 유형별로 정해진 항목과 순서에 따라 요약표, 상세 설명, 항목별 근거 순으로 구성한다. 미결 사항과 아직 측정하지 않은 결과는 표에서 명시한다.
 
-팀원 AI가 [여섯 가지 양식](.agents/skills/team-knowledge/templates)을 참고해 [설명 문서](projects/team-wiki/wiki-pages)를 작성한다. 추가 프로젝트에서는 저장소 루트의 `wiki-pages/`를 쓴다. 근거가 있는 주제부터 만들고, 같은 유형을 여러 문서로 나눌 수 있다. [작성 방법](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)
+팀원 AI가 [일곱 가지 양식](.agents/skills/team-knowledge/templates)을 참고해 [설명 문서](projects/team-wiki/wiki-pages)를 작성한다. 추가 프로젝트에서는 저장소 루트의 `wiki-pages/`를 쓴다. 근거가 있는 주제부터 만들고, 같은 유형을 여러 문서로 나눌 수 있다. [작성 방법](.agents/skills/team-knowledge/SKILL.md#사람이-읽는-wiki-문서)
 
 | 문서 유형 | 독자가 하려는 일 |
 | --- | --- |
 | 프로젝트 개요 | 문제와 범위 파악 |
+| [보유 자원](.agents/skills/team-knowledge/templates/Resources.md) | 장비 사양·수량, 소프트웨어 버전·라이선스, 신청 방법과 사용 제약 확인 |
 | 요구사항 정의서 | 기대하는 동작과 인수 기준 확인 |
 | 도메인 지식 | 공통 용어와 가정 이해 |
 | 설계서 | 구성 요소의 역할, 처리 순서와 남은 쟁점 확인 |
