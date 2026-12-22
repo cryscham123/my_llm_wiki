@@ -100,12 +100,13 @@ def main():
         raise ValueError("공유 문안 재확인 필요")
     if git("branch", "--show-current") in ("", "main", "master"):
         raise ValueError("제안 브랜치에서 실행하세요")
-    parent = wiki.ROOT / wiki.FOLDERS[args.target[0]]
+    root = wiki.project_root()
+    parent = root / wiki.FOLDERS[args.target[0]]
     if parent.resolve() != parent:
         raise ValueError("공유 경로 확인 필요")
     ext = ".json" if args.target.startswith("K-") else ".md"
     target = parent / (args.target + ext)
-    wiki.load(wiki.ROOT, candidate=(target, body))
+    wiki.load(root, candidate=(target, body))
     save(target, body)
     print("새 문서 작성 완료", target.relative_to(wiki.ROOT))
 

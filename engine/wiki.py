@@ -16,7 +16,31 @@ else:
 FOLDERS, ID = model.FOLDERS, model.ID
 ENGINE = Path(__file__).resolve().parent
 ROOT = Path.cwd()
-DEMO = ENGINE / "tests/fixtures/booking"
+SYSTEM = ENGINE.parent / "projects/team-wiki"
+DEMO = ENGINE.parent / "tests/fixtures/booking"
+FACTORY = ENGINE.parent / "tests/fixtures/smart-factory"
+
+
+def project_root():
+    if ROOT == ENGINE.parent and not (ROOT / "ontology.json").exists():
+        return SYSTEM
+    return ROOT
+
+
+def project_pull(root, pr, graph):
+    """Validate former pilot decisions against their own model, never the product's."""
+    if root.resolve() != SYSTEM or not pr.get("body"):
+        return True
+    section = model.section(pr["body"], "결정 근거")
+    if not section:
+        return True
+    try:
+        gh.decision_refs(pr, graph)
+    except ValueError:
+        # Migrated references must all resolve in one project. Unknown IDs still fail.
+        gh.decision_refs(pr, load(FACTORY))
+        return False
+    return True
 
 
 def load(root, candidate=None):
@@ -84,6 +108,9 @@ def changes(root, base, docs, graph):
     model.require(re.fullmatch("[0-9a-f]{40}", base), "비교 기준 커밋 SHA 확인 필요")
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=root, text=True)
+    repo_prefix = git("rev-parse", "--show-prefix").rstrip("\n")
+    def previous(path):
+        return git("show", f"{base}:{repo_prefix}{path}")
     old = set(git("ls-tree", "-r", "--name-only", "-z", base, "--",
                   "sources", "knowledge", "ontology.json").split("\0"))
     for path in old:
@@ -96,7 +123,7 @@ def changes(root, base, docs, graph):
         if path not in old:
             changed.add(key)
             continue
-        body = git("show", f"{base}:{path}")
+        body = previous(path)
         if isinstance(data, str):
             if body != data:
                 changed.add(key)
@@ -120,14 +147,14 @@ def changes(root, base, docs, graph):
             if value != fields.get(name):
                 changed.add(f"{key}.{name}")
     if "ontology.json" in old:
-        previous = model.parse(git("show", f"{base}:ontology.json"))
+        previous_schema = model.parse(previous("ontology.json"))
         current = model.parse((root / "ontology.json").read_text(encoding="utf-8"))
         for key, obj in docs.items():
             if isinstance(obj, str):
                 continue
             kind = obj["type"]
-            if previous["types"].get(kind) != current["types"][kind] or any(
-                previous["relations"].get(name) != current["relations"].get(name)
+            if previous_schema["types"].get(kind) != current["types"][kind] or any(
+                previous_schema["relations"].get(name) != current["relations"].get(name)
                 for name in obj["relations"]
             ):
                 changed.add(key)
@@ -160,28 +187,37 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["lint", "impact", "graph", "usage"])
     parser.add_argument("ids", nargs="*")
-    parser.add_argument("--demo", action="store_true")
+    project = parser.add_mutually_exclusive_group()
+    project.add_argument("--demo", action="store_true")
+    project.add_argument("--factory", action="store_true")
+    project.add_argument("--project", type=Path)
     parser.add_argument("--issues", type=Path)
     parser.add_argument("--pulls", type=Path)
     parser.add_argument("--proposal-event", type=Path, help="Validate a PR event without adopting it")
     parser.add_argument("--github", metavar="OWNER/REPO")
     parser.add_argument("--base", help="Compare with a full commit SHA")
     args = parser.parse_intermixed_args()
-    root = DEMO if args.demo else ROOT
+    root = DEMO if args.demo else FACTORY if args.factory else args.project or project_root()
     docs, edges = model.records(root)
     graph = model.dependencies(docs, edges, citations_only=args.action == "usage")
     if args.proposal_event:
         pr = json.loads(args.proposal_event.read_text(encoding="utf-8"))["pull_request"]
-        for proposal in gh.decision_refs(pr, graph):
-            print("검토 중인 결정", proposal)
+        if project_pull(root, pr, graph):
+            for proposal in gh.decision_refs(pr, graph):
+                print("검토 중인 결정", proposal)
+        else:
+            print("실습 예제의 결정 근거 검증 완료")
     if args.github:
-        model.require(not (args.issues or args.pulls or args.demo), "GitHub와 파일 입력 중 한 가지 선택")
+        model.require(not (args.issues or args.pulls or args.demo or args.factory), "GitHub와 파일 입력 중 한 가지 선택")
         issues, pulls = gh.github(args.github, args.action == "usage")
     else:
         def rows(path, filename):
-            path = path or (root / filename if args.demo else None)
+            path = path or (root / filename if args.demo or args.factory else None)
             return json.loads(path.read_text(encoding="utf-8")) if path else None
         issues, pulls = rows(args.issues, "issues.json"), rows(args.pulls, "pulls.json")
+    if pulls is not None:
+        pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == "main"
+                 and project_pull(root, pr, graph)]
     gh.attach(graph, root, pulls, issues)
     if args.action == "lint":
         print(f"구조 검사 통과 · 기록 {len(docs)}개 · 관계 {len(edges)}개")

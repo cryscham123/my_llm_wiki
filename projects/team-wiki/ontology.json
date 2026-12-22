@@ -1,0 +1,18 @@
+{
+  "types": {
+    "KnowledgeGraph": {"granularity":{"type":"string"},"storage":{"type":"string"}},
+    "DomainSchema": {"fieldTypes":{"type":"strings"},"constraints":{"type":"strings"}},
+    "Evidence": {"format":{"type":"string"},"assessment":{"type":"string"}},
+    "ImpactAnalysis": {"comparison":{"type":"string"},"taskScope":{"type":"string"}},
+    "GitHubLinks": {"adoption":{"type":"string"},"dependency":{"type":"string"}},
+    "GraphViewer": {"dimensions":{"type":"strings"},"output":{"type":"string"}}
+  },
+  "relations": {
+    "validatedBy":{"from":"KnowledgeGraph","to":"DomainSchema","required":true},
+    "groundedIn":{"from":"KnowledgeGraph","to":"Evidence","required":true},
+    "traces":{"from":"ImpactAnalysis","to":"KnowledgeGraph","required":true},
+    "joins":{"from":"ImpactAnalysis","to":"GitHubLinks","required":true},
+    "visualizes":{"from":"GraphViewer","to":"KnowledgeGraph","required":true},
+    "highlights":{"from":"GraphViewer","to":"ImpactAnalysis","required":true}
+  }
+}

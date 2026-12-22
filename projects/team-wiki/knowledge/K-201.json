@@ -1,0 +1,22 @@
+{
+  "id": "K-201",
+  "type": "KnowledgeGraph",
+  "asOf": "2026-12-22",
+  "scope": "프로젝트의 출처와 지식을 연결하고, 개별 속성에서 관련 결정과 업무까지 추적한다.",
+  "properties": {
+    "granularity": "객체와 개별 속성",
+    "storage": "객체별 JSON"
+  },
+  "evidence": [
+    "S-201"
+  ],
+  "confidence": "검증된 원본을 읽을 때마다 관계를 구성한다. 그래프를 따로 편집할 필요가 없다.",
+  "relations": {
+    "validatedBy": [
+      "K-202"
+    ],
+    "groundedIn": [
+      "K-203"
+    ]
+  }
+}

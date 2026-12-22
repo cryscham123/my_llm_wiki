@@ -1,0 +1,22 @@
+{
+  "id": "K-204",
+  "type": "ImpactAnalysis",
+  "asOf": "2026-12-22",
+  "scope": "바뀐 속성에 의존하는 객체와 결정을 찾아 관련 업무와 후속 업무를 검토 후보로 표시한다.",
+  "properties": {
+    "comparison": "Git 기준 커밋",
+    "taskScope": "열린 Issue"
+  },
+  "evidence": [
+    "S-202"
+  ],
+  "confidence": "단일 속성의 변경과 객체 전체의 변경을 별도로 계산한다.",
+  "relations": {
+    "traces": [
+      "K-201"
+    ],
+    "joins": [
+      "K-205"
+    ]
+  }
+}

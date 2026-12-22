@@ -1,0 +1,25 @@
+{
+  "id": "K-202",
+  "type": "DomainSchema",
+  "asOf": "2026-12-22",
+  "scope": "프로젝트별로 객체의 속성과 단위, 연결할 수 있는 대상의 유형을 정한다.",
+  "properties": {
+    "fieldTypes": [
+      "integer",
+      "number",
+      "boolean",
+      "string",
+      "strings"
+    ],
+    "constraints": [
+      "최솟값",
+      "최댓값",
+      "필수 관계"
+    ]
+  },
+  "evidence": [
+    "S-201"
+  ],
+  "confidence": "스키마 검사를 통과한 문서도 원문과 일치하는지 확인해야 한다.",
+  "relations": {}
+}

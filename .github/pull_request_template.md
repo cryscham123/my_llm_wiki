@@ -2,7 +2,7 @@
 
 ## 결정 근거
 <!-- 결정이 있을 때만 한 줄에 하나씩 적습니다. 병합 후 PR-번호/식별자로 참조합니다.
-- support | K-102.minSupportRatio, K-102.centerInSupportHull | 두 조건을 함께 검사한다.
+- storage | K-201.storage | 객체별로 저장해 변경 범위를 좁힌다.
 -->
 
 ## 영향과 확인

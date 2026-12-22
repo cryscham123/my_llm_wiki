@@ -17,8 +17,8 @@ class SmartFactoryTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         for folder in ["knowledge", "sources"]:
-            shutil.copytree(wiki.ROOT / folder, self.root / folder)
-        shutil.copy(wiki.ROOT / "ontology.json", self.root)
+            shutil.copytree(wiki.FACTORY / folder, self.root / folder)
+        shutil.copy(wiki.FACTORY / "ontology.json", self.root)
         self.policy = self.root / "knowledge/K-102.json"
 
     def test_independent_evidence_paths(self):
@@ -61,7 +61,7 @@ class SmartFactoryTest(unittest.TestCase):
         for name, value in (("minSupportRatio", 1.1), ("minGap", -1), ("minSupportRatio", False),
                             ("centerInSupportHull", 1), ("minGap", "30mm"), ("minGapp", 2)):
             with self.subTest(name=name, value=value):
-                data = json.loads((wiki.ROOT / "knowledge/K-102.json").read_text())
+                data = json.loads((wiki.FACTORY / "knowledge/K-102.json").read_text())
                 data["properties"][name] = value
                 self.policy.write_text(json.dumps(data))
                 with self.assertRaises(ValueError):

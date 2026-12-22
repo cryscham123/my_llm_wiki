@@ -20,7 +20,7 @@ def issue_refs(issue):
     return set(re.findall(rf"(?<![\w./-])(?:{REF}|{DECISION}|{LEGACY})(?![\w./-])", text, re.ASCII))
 
 
-def decision_refs(pr, graph):
+def decision_refs(pr, graph, *, descriptions=None):
     """Each decision in a PR has a stable slug. Parsing alone does not adopt it."""
     result = {}
     body = model.section(pr.get("body") or "", "결정 근거")
@@ -37,6 +37,8 @@ def decision_refs(pr, graph):
                       and all(re.fullmatch(REF, ref) for ref in ids),
                       f"{key} 중복 또는 미등록 근거 확인")
         result[key] = ids
+        if descriptions is not None:
+            descriptions[key] = reason.strip()
     return result
 
 
@@ -95,6 +97,7 @@ def github(repo, include_closed=False):
         if "pull_request" in row:
             continue
         item = {k: row[k] for k in ("number", "state", "body")}
+        item["title"] = row.get("title", "")
         item["blocked_by"] = []
         if not include_closed and row.get("issue_dependencies_summary", {}).get("blocked_by") != 0:
             blockers = pages(f"issues/{int(row['number'])}/dependencies/blocked_by?per_page=100")

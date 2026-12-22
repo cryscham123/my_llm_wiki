@@ -1,8 +1,51 @@
-# 팀 지식과 업무 추적
+# 공유 지식 시스템
 
-[구현 현황과 남은 일](PROGRESS.md) · [업무 보드](https://github.com/users/cryscham123/projects/4/views/2) · [토론](https://github.com/cryscham123/my_llm_wiki/discussions) · [PR](https://github.com/cryscham123/my_llm_wiki/pulls)
+**[3D 지식 그래프 열기](https://cryscham123.github.io/my_llm_wiki/)** · [구현 현황](PROGRESS.md) · [토론](https://github.com/cryscham123/my_llm_wiki/discussions) · [변경 제안](https://github.com/cryscham123/my_llm_wiki/pulls)
 
-**최소 지지율을 바꾸면 무엇을 다시 확인해야 할까?** [적재 정책](knowledge/K-102.json)의 `minSupportRatio`를 인용한 업무, 정책 전체를 인용한 업무와 그 후속 업무를 찾는다. [팔레트](knowledge/K-103.json)의 폭이나 적재 정책의 간격만 인용한 업무는 독립적으로 진행할 수 있다.
+팀원이 각자 쓰는 AI로 같은 자료를 조회하고, 결정의 근거와 변경에 영향받는 업무를 찾는 도구다. 기본 프로젝트는 이 시스템의 동작과 설계를 기록한다. 스마트팩토리와 공간 예약은 검증용 예제로 분리했다.
+
+## 그래프에서 확인하기
+
+1. **공유 지식 시스템**에서 ‘지식 그래프’를 선택한다. 상세 패널의 속성, 출처와 연결된 노드를 따라간다.
+2. 상단에서 **스마트팩토리 · 예제**를 선택하고 ‘최소 지지율’을 검색한다. **변경 영향**을 누르면 지지 판정 기준과 후속 업무가 강조된다. 팔레트 부피만 계산하는 업무는 제외된다. 예제의 PR과 Issue는 전파를 시험하기 위한 가상 데이터다.
+3. 드래그로 회전하고 휠로 확대한다. Shift를 누른 채 드래그하면 이동한다. 상단의 2D·3D 전환, 유형별 필터와 하단의 자동 회전·화면 맞춤을 사용할 수 있다. 모바일에서는 노드를 탭하고 두 손가락으로 확대한다.
+
+## 직접 실행하기
+
+Python 3.10 이상에서 추가 패키지 없이 실행한다.
+
+```bash
+python3 viewer/build.py --examples
+python3 engine/wiki.py lint
+python3 engine/wiki.py impact K-201.storage
+python3 engine/wiki.py impact --factory K-102.minSupportRatio
+python3 -B -m unittest discover -s tests -v
+```
+
+생성된 `dist/index.html`을 브라우저로 열면 된다. HTML에 선택한 프로젝트의 출처 본문과 지식이 들어간다. 공개 전에 공유 범위를 확인한다. `--examples`를 생략하면 선택한 프로젝트 하나만 포함한다. [Actions](https://github.com/cryscham123/my_llm_wiki/actions)에서 `knowledge-graph-3d` 파일을 내려받을 수도 있다.
+
+| 경로 | 역할 |
+| --- | --- |
+| [engine/](engine/) | 지식 검증, GitHub 연결, 영향 추적, 개인 기록 |
+| [viewer/](viewer/) | 네트워크 연결 없이 동작하는 3D·2D 뷰어와 생성기 |
+| [projects/team-wiki/](projects/team-wiki/) | 시스템 자체를 설명하는 기본 프로젝트 |
+| [templates/project/](templates/project/) | 다른 프로젝트에서 복사해 쓰는 빈 구조 |
+| [tests/fixtures/](tests/fixtures/) | 실습 사례와 모의 업무 |
+
+### 다른 프로젝트 연결
+
+새 프로젝트에 `templates/project/`의 내용을 복사하고 자체 도메인 규칙과 공유 가능한 자료를 채운다. `labels.json`을 추가하면 유형·속성·관계와 ID에 읽기 쉬운 표시 이름을 지정할 수 있다.
+
+```bash
+python3 engine/wiki.py lint --project ../my-project
+python3 viewer/build.py --project ../my-project --name "우리 팀" --output dist/team.html
+```
+
+`--github 소유자/저장소`를 추가하면 로그인된 GitHub CLI로 열린 업무, 같은 저장소의 선행 업무와 main에 병합된 결정을 포함한다. 대안으로 `--issues`와 `--pulls`에 [예약 예제](tests/fixtures/booking/) 형식의 JSON 배열 파일을 지정할 수 있다. 두 방식 모두 생성 시점의 스냅샷을 만든다. 공개용 기본 빌드는 개인 메모와 GitHub 실시간 데이터를 읽지 않는다.
+
+### 배포
+
+Pages의 게시 원본은 `gh-pages` 브랜치의 루트다. 공개할 때는 `python3 viewer/build.py --examples`를 실행하고 검토한 `dist/index.html`만 해당 브랜치의 `index.html`에 반영한다. `.nojekyll`은 유지한다. Actions의 검사와 HTML 생성은 자동이고 공개 사이트 반영은 별도 단계다.
 
 ## 어디에 한 번만 기록하나
 
@@ -13,9 +56,9 @@
 | 업무 범위·완료 조건·결과·담당자 | Issue 본문과 Assignees |
 | 선행 업무 | Issue의 Relationships → Blocked by |
 | 팀의 진행 단계 | Projects의 Status. Issue의 open/closed는 검토 대상 선별에 사용 |
-| 원문 위치와 출처 평가 | [sources/](sources/)의 근거 자료 |
-| 도메인 지식 | [knowledge/](knowledge/)의 JSON 객체 |
-| 도메인 유형·단위·관계 규칙 | [ontology.json](ontology.json) |
+| 원문 위치와 출처 평가 | [sources/](projects/team-wiki/sources/)의 근거 자료 |
+| 도메인 지식 | [knowledge/](projects/team-wiki/knowledge/)의 JSON 객체 |
+| 도메인 유형·단위·관계 규칙 | [ontology.json](projects/team-wiki/ontology.json) |
 | 개인 조사와 제안 초안 | 팀 저장소 밖의 개인 디렉터리 |
 
 GitHub가 제공하는 관계는 필요할 때 조회한다. 그래프와 인용 횟수는 매번 계산한다. 운영 데이터에 이슈 상태나 승인자 사본을 저장하지 않는다.
@@ -23,47 +66,25 @@ GitHub가 제공하는 관계는 필요할 때 조회한다. 그래프와 인용
 ## 팀에서 쓰는 순서
 
 1. 개인 AI가 기존 출처와 지식, 열린 업무를 검색한다. 가설이나 이견은 Discussions에 남긴다.
-2. 새 출처에는 원문 위치와 신뢰 근거를 적는다. 도메인 지식은 [송장 등록표](knowledge/K-101.json)처럼 적용 범위와 날짜, 속성, 근거와 한계를 적어 PR로 제안한다.
-3. 하나의 PR에서 여러 결정을 내리면 각각 고유한 짧은 이름을 붙인다. 아래 가상 PR 18번의 첫 결정은 `PR-18/support`로 참조한다. PR의 본문과 리뷰 기록에 이유를 남긴다.
+2. 새 출처에는 원문 위치와 신뢰 근거를 적는다. 도메인 지식은 [지식 그래프](projects/team-wiki/knowledge/K-201.json)처럼 적용 범위와 날짜, 속성, 근거와 한계를 적어 PR로 제안한다.
+3. 하나의 PR에서 여러 결정을 내리면 각각 고유한 짧은 이름을 붙인다. 아래 가상 PR 18번의 첫 결정은 `PR-18/storage`로 참조한다. PR의 본문과 리뷰 기록에 이유를 남긴다.
 
 ```markdown
 ## 결정 근거
-- support | K-102.minSupportRatio, K-102.centerInSupportHull | 지지 면적과 중심 조건을 함께 검사한다.
-- volume | K-103.width, K-103.depth, K-103.maxHeight | 팔레트의 유효 공간으로 활용률을 계산한다.
+- storage | K-201.storage | 객체별 파일을 사용해 수정 범위를 좁힌다.
+- viewer | K-206.output | 브라우저에서 바로 열 수 있는 HTML로 배포한다.
 ```
 
-4. Issue의 `## 근거` 아래에 필요한 ID만 적는다. 지지율만 필요하면 `K-102.minSupportRatio`, 해당 결정 전체가 필요하면 `PR-18/support`를 사용한다. `K-102`는 정책 전체에 의존한다는 뜻이다.
+4. Issue의 `## 근거` 아래에 필요한 ID만 적는다. 저장 방식만 필요하면 `K-201.storage`, 해당 결정 전체가 필요하면 `PR-18/storage`를 사용한다. `K-201`은 해당 객체 전체에 의존한다는 뜻이다.
 5. PR 검사에서 영향 후보를 읽고 실제 충돌 여부를 판단한다. 보류가 필요하면 Projects에서 상태를 변경하고 Issue에 원인 PR을 남긴다. 다른 보류 사유가 남아 있는지도 확인한다.
 
 ## 도메인 모델
 
-- [K-101](knowledge/K-101.json)은 등록 송장, [K-102](knowledge/K-102.json)는 적재 정책, [K-103](knowledge/K-103.json)은 팔레트다. 정책에서 대상 팔레트로 `appliesTo` 관계를 한 번만 적는다.
+- [지식 그래프](projects/team-wiki/knowledge/K-201.json)는 [도메인 스키마](projects/team-wiki/knowledge/K-202.json)를 검증 기준으로 참조한다. 해당 관계는 K-201의 `validatedBy`에 한 번만 적는다.
 - `ontology.json`은 이 프로젝트에서 쓰는 규칙 파일이다. 각 유형의 속성은 모두 필수다. 자료형은 integer, number, boolean, string, strings(중복 없는 문자열 배열)이며 숫자는 단위와 범위를 정할 수 있다. 새 관계에는 출발 유형, 도착 유형, 필수 여부가 필요하다.
 - `evidence`는 출처 목록이다. `relations`는 관계명별 대상 ID 배열이다. 공통 관계로 도출(derived_from), 반박(contradicts), 대체(supersedes), 무효화(invalidates)를 지원한다. 새 기록이 기존 기록을 대체해도 기존 ID는 보존한다.
 - `impact`는 변경 전 관계도 검토한다. 출처나 적용 범위 변경은 해당 객체의 모든 속성을 확인한다. 특정 속성값만 바뀌면 같은 객체의 다른 속성은 제외한다. 데이터 형식과 필수 관계를 검증해도 내용의 진실성은 별도 검토가 필요하다.
 - `usage`는 인용과 도출 경로를 따라 결정과 업무를 한 번씩 집계한다. 반박·대체·무효화·선행 업무는 인용에 포함하지 않는다.
-
-## 실행
-
-프로젝트 루트에서 Python 3.10 이상으로 실행한다. [engine/](engine/)은 현재 디렉터리의 모델과 데이터를 읽는다. 다른 프로젝트에 사용할 때도 이 디렉터리의 프로그램을 외부 경로에서 호출할 수 있다.
-
-```bash
-python3 engine/wiki.py lint
-python3 engine/wiki.py graph
-python3 engine/wiki.py impact K-102.minSupportRatio
-python3 engine/wiki.py impact S-001 --demo
-python3 -B -m unittest discover -s engine/tests -v
-```
-
-로그인한 GitHub CLI가 있으면 아래처럼 Issue와 PR까지 포함할 수 있다. Actions는 읽기 권한으로 PR을 검사한다. API 연결 없이 시험하려면 `--issues`와 `--pulls`에 [테스트 데이터](engine/tests/fixtures/booking/)와 같은 JSON 배열 파일을 지정한다. 파일 입력에서 `blocked_by`는 GitHub로부터 조회한 같은 저장소의 선행 Issue 번호 배열이다.
-
-```bash
-python3 engine/wiki.py impact --base "$(git merge-base origin/main HEAD)" --github cryscham123/my_llm_wiki
-python3 engine/wiki.py usage S-101 S-102 --github cryscham123/my_llm_wiki
-python3 engine/wiki.py graph --github cryscham123/my_llm_wiki
-```
-
-검토 후보에는 열린 업무만, 활용도에는 완료된 업무도 포함한다. PR 본문의 결정은 main 병합 후 조회된다. 기존 D-번호를 인용한 업무는 Git에서 마지막 결정 문서를 찾아 연결한다. 이때 전체 Git 이력이 필요하다. 작업 이력을 확인하는 영구 링크는 [구현 현황](PROGRESS.md)에 있다.
 
 ## 개인 메모에서 공용 제안까지
 

@@ -1,0 +1,7 @@
+{
+  "S-101":"송장 등록표","S-102":"실습 설정","PR-9/support":"지지 판정 기준","PR-9/volume":"부피 산정 기준",
+  "ShipmentManifest":"송장 목록","PalletizingPolicy":"적재 정책","Pallet":"팔레트",
+  "minSupportRatio":"최소 지지율","minGap":"상자 간격","centerInSupportHull":"중심 지지 조건",
+  "width":"폭","depth":"깊이","maxHeight":"최대 높이","originalCount":"기본 수량",
+  "registeredCount":"등록 수량","excludedIds":"제외 송장","appliesTo":"적용 대상"
+}
