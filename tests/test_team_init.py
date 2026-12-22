@@ -57,6 +57,10 @@ class TeamInitTests(unittest.TestCase):
         skills = {p.name for p in (target / ".agents/skills").iterdir() if p.is_dir()}
         self.assertEqual(skills, {"team-knowledge", "team-lint", "team-pull", "team-task"})
         self.assertFalse((target / "tests").exists())
+        templates = target / ".agents/skills/team-knowledge/templates"
+        self.assertEqual(len(list(templates.glob("*.md"))), 6)
+        self.assertFalse((target / "wiki-pages").exists())
+        self.assertIn("--stage", (target / ".github/workflows/team-wiki.yml").read_text())
         self.assertFalse((target / "projects/team-wiki").exists())
         workflow = (target / ".github/workflows/team-wiki.yml").read_text(encoding="utf-8")
         self.assertNotIn(odd_name, workflow)

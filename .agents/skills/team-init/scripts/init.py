@@ -12,6 +12,8 @@ FILES = (
     "engine/wiki_home.py", "engine/relations.py", "engine/wiki.py", "viewer/build.py", "viewer/graph.js",
     "viewer/index.html", "viewer/style.css", ".github/agents/wiki-reviewer.agent.md",
     ".agents/skills/team-pull/scripts/pull.sh",
+    *(f".agents/skills/team-knowledge/templates/{name}.md" for name in
+      ("Overview", "Requirements", "Domain", "Design", "Research", "Guide")),
 )
 TEMPLATES = (".github/DISCUSSION_TEMPLATE/ideas.yml", ".github/ISSUE_TEMPLATE/task.md",
              ".github/pull_request_template.md")
