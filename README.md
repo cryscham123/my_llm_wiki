@@ -6,22 +6,28 @@
 
 ## 새 프로젝트 또는 기존 저장소에 적용하기
 
-이 저장소를 연 AI에서 [`$team-init`](.agents/skills/team-init/SKILL.md)을 사용한다. 다른 폴더에서도 사용하려면 이 체크아웃의 `.agents/skills/team-init`을 개인 스킬 폴더에 심볼릭 링크로 연결한다. 스킬은 이 저장소의 엔진과 뷰어를 읽으므로 원본 체크아웃을 유지한다.
-
-> $team-init 동아리 도서관 프로젝트를 새로 만들어 줘. 저장소는 octo/library이고 우선 로컬에만 만들어 줘.
-
-> $team-init 현재 저장소에 팀 위키를 추가해 줘. 기존 코드와 GitHub 설정은 유지해 줘.
-
-직접 실행할 때는 다음처럼 변경 계획을 먼저 확인한다. 같은 명령에 `--apply`를 추가하면 로컬에 적용한다. 기존 프로젝트에서는 `--branch`에 실제 기본 브랜치를 지정한다.
+이 저장소 루트에서 Python 3.10 이상, Git, Node.js로 실행한다. GitHub까지 설정할 때는 로그인된 GitHub CLI가 필요하다. [team_init.py](team_init.py)는 독립 실행 명령이며 [`$team-init`](.agents/skills/team-init/SKILL.md)은 같은 명령을 AI가 호출하는 방법이다.
 
 ```sh
-python3 -B .agents/skills/team-init/scripts/init.py ../library --repo octo/library --branch main --name "동아리 도서관"
+# 먼저 변경 계획 확인
+python3 team_init.py ../library --repo octo/library --name "동아리 도서관"
+
+# 새 공개 프로젝트 생성, 첫 커밋 게시, 협업 설정
+python3 team_init.py ../library --repo octo/library --name "동아리 도서관" --create public --apply
 ```
 
-- Git 저장소, 네 협업 스킬, 엔진·뷰어, 빈 지식 구조, GitHub 양식과 검사 워크플로를 준비한다. 자체 지식과 실습 예제는 복사하지 않는다. 팀의 첫 결정과 근거부터 기록한다.
-- 기존 AGENTS.md에는 안내 한 줄을 덧붙이고 README와 기존 양식을 보존한다. 설치 경로의 다른 코드나 심볼릭 링크와 충돌하면 쓰기 전에 중단한다. 스테이징과 커밋은 로컬 초기화에 포함되지 않는다.
-- [GitHub 적용](.agents/skills/team-init/references/github.md)에서 원격 생성과 게시, Projects·Discussions, 그래프 공개를 따로 선택할 수 있다. 새 프로젝트의 Pages 자동 배포는 기본적으로 꺼져 있다. 주소는 GitHub가 정하며 기존 사이트와 도메인은 유지된다.
-- 기존 설치는 독립된 복사본으로 동작한다. 이 저장소를 갱신해도 다른 프로젝트의 엔진과 스킬이 자동으로 변경되지 않는다.
+- 경로와 `octo/library`를 실제 값으로 바꾼다. 새 원격은 로그인한 계정의 빈 대상에만 만든다. `--create private`는 비공개로 만든다. `--create`와 `--github`를 모두 빼면 로컬에만 설치한다.
+- 기존 프로젝트는 먼저 로컬에 적용하고 PR로 병합한 뒤 `--github --apply`를 사용한다. 기본 브랜치가 다르면 `--branch develop`처럼 지정한다. 기존 문서와 스테이징은 보존하고 AGENTS.md에는 작업 안내를 추가한다.
+- 공개 프로젝트의 GitHub 설정은 **Pages와 Wiki**를 함께 켠다. 공개를 생략하려면 `--no-publish`를 추가한다. 이 옵션은 이미 동작 중인 배포에는 영향을 주지 않는다. 원격 저장소 생성과 Projects 작성에는 각각 해당 GitHub 권한이 필요하다. [설정과 복구 절차](.agents/skills/team-init/references/github.md)
+- 설치된 프로젝트는 별도 복사본으로 동작하며 기존 도구의 예제나 자체 지식은 포함하지 않는다.
+
+### 사람이 읽는 Wiki와 지식 그래프
+
+[GitHub Wiki](https://github.com/cryscham123/my_llm_wiki/wiki)에는 팀원 AI가 정리한 지식의 설명, 근거 링크, 기본 브랜치에 병합된 결정 이유가 표시된다. Actions가 검증된 원본으로 Home의 자동 영역만 다시 만든다. 이 과정에 별도의 모델 호출이나 API 키는 필요 없다. 지식이 비어 있으면 시작 안내만 표시한다.
+
+첫 문서가 없다면 GitHub에서 Home을 한 번 저장한다. 직접 쓴 문장은 `<!-- team-wiki:start -->`와 `<!-- team-wiki:end -->` 사이를 피해서 작성한다. 그 밖의 문장과 다른 페이지는 보존한다. 두 표시가 잘못 짝지어지면 갱신을 멈춘다.
+
+Pages의 그래프에는 지식과 출처 본문이 포함된다. 공개 범위를 먼저 확인한다. 새 프로젝트의 배포 변수는 `TEAM_WIKI_PAGES`와 `TEAM_WIKI_SYNC`다. 기존 Pages 주소와 도메인은 변경하지 않는다.
 
 ## 팀원 AI로 시작하기
 
