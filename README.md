@@ -2,6 +2,8 @@
 
 팀원이 각자 쓰는 AI로 같은 근거를 읽고, 결정이 바뀔 때 어느 업무를 다시 확인할지 찾는 GitHub 협업 실험이다.
 
+[구현 현황과 남은 일](PROGRESS.md) · [개인 기록 사용법](#개인-메모에서-공용-제안까지) · [관계 정의](#기록과-관계)
+
 ## 스마트팩토리 실습으로 확인하기
 
 [실습 보드](https://github.com/users/cryscham123/projects/4/views/2) · [토론](https://github.com/cryscham123/my_llm_wiki/discussions/4) · [검토 기록](https://github.com/cryscham123/my_llm_wiki/pulls?q=is%3Apr) · [검사 결과](https://github.com/cryscham123/my_llm_wiki/actions)
@@ -74,6 +76,61 @@ python3 -m unittest discover -s tests -v
 ```
 
 실습 자료는 100번대 ID, 예약 서비스 예시는 001부터 시작하는 독립된 ID를 쓴다. 로컬 업무 조회에는 GitHub Issues API가 반환한 JSON 배열 파일을 `--issues 경로`로 전달한다. PR에서는 워크플로가 열린 Issue를 조회한다.
+
+## 개인 메모에서 공용 제안까지
+
+개인 AI는 해당 프로젝트의 메모와 팀에 공유할 문안을 따로 작성한다. 개인 메모가 들어가는 기본 위치는 `~/.local/share/my_llm_wiki/<소유자>/<저장소>/`다. `XDG_DATA_HOME`을 설정하면 그 아래에 저장한다. GitHub SSH 또는 HTTPS origin을 사용한다. 같은 컴퓨터에서 같은 저장소를 복제하면 개인 영역을 함께 쓴다.
+
+아래는 가상 예시다. 사용자가 공유를 허용한 내용만 초안으로 작성한다. 원문을 자동으로 복사하는 단계는 없다.
+
+```bash
+printf '%s\n' '회의 전 개인 추측. 공유하지 않음.' | python3 tools/personal.py save P-001
+python3 tools/personal.py list
+python3 tools/personal.py show P-001
+python3 tools/personal.py prepare P-001 S-901 <<'DRAFT'
+# 가상 회의실 운영 지침
+## 원문
+예시 지침 2조에 회의실 운영 시간은 9시부터 18시까지라고 적혀 있다.
+## 출처 평가
+기능 확인용 가상 자료다.
+DRAFT
+python3 tools/personal.py preview P-001 S-901
+```
+
+공유 문안을 확인한 뒤 제안 브랜치에서 `python3 tools/personal.py export P-001 S-901 --reviewed 검토코드`를 실행하면 `sources/S-901.md` 한 파일이 생긴다. 기존 파일은 덮어쓰지 않는다. 수정하려면 prepare가 출력한 초안 파일을 편집하고 preview를 다시 실행한다. 커밋·푸시·PR은 별도 단계다.
+
+- 검토 코드는 미리 본 문안이 바뀌었는지 확인한다. 민감 정보 탐지와 사용자 권한 검증은 지원하지 않는다. 내보내기 전에 제목과 링크까지 확인한다.
+- 로컬 파일은 평문이다. 디렉터리는 700, 새 파일은 600 권한으로 만든다. 같은 계정으로 동작하는 프로그램은 읽을 수 있다. 개인 메모는 PR이나 공유 로그에 붙여 넣지 않는다.
+
+## 기록과 관계
+
+출처에는 `## 출처 평가`로 작성 주체, 자료 시점과 한계를 적는다. 주장에는 `## 확신 근거`로 주장에 대한 직접 증거, 반례와 적용 범위를 적는다. 검사기는 두 항목의 존재를 확인한다.
+
+| 표현 | 읽는 방향 |
+| --- | --- |
+| K의 근거에 S 링크 | S가 K를 뒷받침한다 |
+| D의 근거에 K 링크 | K가 D의 판단 근거다 |
+| `derived_from` | 현재 주장이 다른 주장으로부터 도출됐다 |
+| `contradicts` | 현재 출처나 주장이 다른 주장을 반박한다 |
+| `supersedes` | 새 기록이 같은 유형의 기존 기록을 대체한다 |
+| `invalidates` | 출처가 주장을, 주장이 다른 주장이나 결정을, 결정이 다른 결정을 무효화한다 |
+
+추가 관계는 문서 한 곳에만 쓴다. 예를 들어 새 주장이 기존 주장에 반례를 제시하면 아래처럼 적는다. 같은 폴더는 파일명만, 다른 폴더는 `../knowledge/K-001.md`처럼 적는다.
+
+```markdown
+## 관계
+- contradicts [K-001](K-001.md) 변경된 조항에서 예외를 확인했다.
+```
+
+- `impact`는 근거 변경과 반례·대체·무효화가 영향을 줄 기록을 따라간다. PR은 변경 전 연결까지 대조한다. 기존 문서는 보존한다. 후보가 뜨면 담당자가 충돌 여부를 확인한다.
+- Issue에 `## 선행 업무`를 만들고 `- #11` 형식으로 한 줄에 한 건씩 적는다. 계산은 같은 저장소의 열린 업무를 따라간다.
+- `usage`는 근거와 도출 경로에서 직접·간접으로 인용한 결정과 업무를 각각 한 번씩 센다. 반박·무효화·대체 관계와 선행 업무는 제외한다. `--issues`에 전달한 JSON 배열에 완료된 업무도 포함하면 과거 활용도까지 집계한다. 입력이 없으면 업무 미조회로 표시한다.
+
+```bash
+python3 tools/wiki.py usage S-101
+python3 tools/wiki.py usage S-001 --demo
+python3 tools/wiki.py graph
+```
 
 ## 자동화 범위
 
