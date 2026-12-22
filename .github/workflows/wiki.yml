@@ -2,6 +2,7 @@ name: Wiki checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -9,40 +10,31 @@ on:
 permissions:
   contents: read
   issues: read
+  pull-requests: read
 
 jobs:
   wiki:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Check wiki and run regression tests
+      - name: Check project schema and regression tests
         run: |
-          python3 tools/wiki.py lint
-          python3 -m unittest discover -s tests -v
-      - name: Show graph
-        run: python3 tools/wiki.py graph >> "$GITHUB_STEP_SUMMARY"
-      - name: Load open issues and identify changed files
+          python3 -B engine/wiki.py lint
+          python3 -B -m unittest discover -s engine/tests -v
+      - name: Show domain graph
+        run: python3 -B engine/wiki.py graph >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare properties and read native GitHub links
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
         run: |
-          git diff --no-renames --name-only -z "$BASE_SHA" HEAD -- sources knowledge decisions > "$RUNNER_TEMP/paths"
-          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" |
-            jq -s 'add // []' > "$RUNNER_TEMP/issues.json"
-      - name: Find impacted issues
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        if: github.event_name == 'pull_request'
-        run: |
+          python3 -B engine/wiki.py impact --base "$BASE_SHA" --github "$GITHUB_REPOSITORY" \
+            --proposal-event "$GITHUB_EVENT_PATH" | tee "$RUNNER_TEMP/report"
           echo '### 변경 영향' >> "$GITHUB_STEP_SUMMARY"
-          python3 tools/wiki.py impact --base "$BASE_SHA" --changed-files "$RUNNER_TEMP/paths" \
-            --issues "$RUNNER_TEMP/issues.json" | tee "$RUNNER_TEMP/report"
           sed 's/^/- /' "$RUNNER_TEMP/report" >> "$GITHUB_STEP_SUMMARY"

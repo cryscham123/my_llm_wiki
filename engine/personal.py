@@ -19,6 +19,8 @@ def git(*args):
 
 
 def space():
+    if Path(git("rev-parse", "--show-toplevel")).resolve() != wiki.ROOT:
+        raise ValueError("프로젝트 루트에서 실행하세요")
     origin = git("remote", "get-url", "origin")
     match = re.fullmatch(r"(?:git@github\.com:|https://github\.com/)"
                          r"([\w-]+)/([\w.-]+?)(?:\.git)?/?", origin)
@@ -101,7 +103,8 @@ def main():
     parent = wiki.ROOT / wiki.FOLDERS[args.target[0]]
     if parent.resolve() != parent:
         raise ValueError("공유 경로 확인 필요")
-    target = parent / f"{args.target}.md"
+    ext = ".json" if args.target.startswith("K-") else ".md"
+    target = parent / (args.target + ext)
     wiki.load(wiki.ROOT, candidate=(target, body))
     save(target, body)
     print("새 문서 작성 완료", target.relative_to(wiki.ROOT))

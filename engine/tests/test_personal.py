@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools import wiki
+from engine import wiki
 
 
 class PersonalTests(unittest.TestCase):
@@ -18,8 +18,7 @@ class PersonalTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "clone"
         self.data = Path(tmp.name) / "data"
-        shutil.copytree(wiki.ROOT / "examples/booking", self.root)
-        shutil.copytree(wiki.ROOT / "tools", self.root / "tools")
+        shutil.copytree(wiki.DEMO, self.root)
         self.git("init", "-q", "-b", "proposal/testing")
         self.git("remote", "add", "origin", "git@github.com:Example/One.git")
         self.note = self.data / "my_llm_wiki/example/one/P-001.md"
@@ -30,7 +29,7 @@ class PersonalTests(unittest.TestCase):
         subprocess.run(["git", *args], cwd=self.root, check=True)
 
     def run_cli(self, *args, body="", ok=True):
-        result = subprocess.run([sys.executable, "-B", "tools/personal.py", *args],
+        result = subprocess.run([sys.executable, "-B", str(wiki.ENGINE / "personal.py"), *args],
                                 input=body, env=dict(os.environ, XDG_DATA_HOME=str(self.data)),
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, ok, result.stderr)
@@ -94,3 +93,13 @@ class PersonalTests(unittest.TestCase):
         self.data = self.root / "data"
         self.run_cli("save", "P-002", body=self.secret, ok=False)
         self.assertFalse(self.data.exists())
+
+    def test_json_proposal(self):
+        import json
+        entity = json.loads((wiki.DEMO / "knowledge/K-001.json").read_text())
+        entity["id"] = "K-002"
+        self.run_cli("prepare", "P-001", "K-002", body=json.dumps(entity))
+        stamp = self.run_cli("preview", "P-001", "K-002").split()[-1]
+        self.run_cli("export", "P-001", "K-002", "--reviewed", stamp)
+        self.assertEqual(json.loads((self.root / "knowledge/K-002.json").read_text()), entity)
+        self.assertFalse((self.root / "knowledge/K-002.md").exists())

@@ -8,9 +8,9 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from tools import wiki
+from engine import wiki
 
-DEMO = wiki.ROOT / "examples/booking"
+DEMO = wiki.DEMO
 
 
 class WikiTests(unittest.TestCase):
@@ -22,8 +22,9 @@ class WikiTests(unittest.TestCase):
 
     def test_transitive_impact(self):
         graph = wiki.load(self.root)
-        self.assertEqual(wiki.impact(graph, ["S-001"]), {"S-001", "K-001", "D-001"})
-        self.assertEqual(wiki.impact(graph, ["D-001"]), {"D-001"})
+        wiki.gh.attach(graph, self.root, json.loads((self.root / "pulls.json").read_text()), [])
+        self.assertEqual(wiki.impact(graph, ["S-001"]), {"S-001", "K-001", "K-001.needsApproval", "PR-8/mail"})
+        self.assertEqual(wiki.impact(graph, ["PR-8/mail"]), {"PR-8/mail"})
 
     def test_missing_source(self):
         (self.root / "sources/S-001.md").unlink()
@@ -31,34 +32,34 @@ class WikiTests(unittest.TestCase):
             wiki.load(self.root)
 
     def test_wrong_path(self):
-        path = self.root / "knowledge/K-001.md"
-        path.write_text(path.read_text().replace("S-001.md", "S-002.md"))
+        path = self.root / "sources/S-001.md"
+        path.write_text(path.read_text() + "\n## 관계\n- supersedes [S-002](S-001.md)\n")
         with self.assertRaisesRegex(ValueError, "잘못된 링크"):
             wiki.load(self.root)
 
     def test_missing_section(self):
-        path = self.root / "knowledge/K-001.md"
-        path.write_text(path.read_text().replace("## 적용 조건", "## 설명"))
-        with self.assertRaisesRegex(ValueError, "적용 조건"):
+        path = self.root / "knowledge/K-001.json"
+        path.write_text(path.read_text().replace("scope", "description"))
+        with self.assertRaisesRegex(ValueError, "필수 항목"):
             wiki.load(self.root)
 
     def test_issue_filter(self):
         issues = json.loads((self.root / "issues.json").read_text())
         issues.extend([dict(issues[0], state="closed", number=14),
                        dict(issues[1], pull_request={}, number=15),
-                       {"number": 16, "body": "## 근거\r\nK-001에 따름"},
-                       {"number": 17, "body": "## 근거\nS-002\n## 기타\nK-001"}])
+                       {"number": 16, "state": "open", "body": "## 근거\r\nK-001에 따름"},
+                       {"number": 17, "state": "open", "body": "## 근거\nS-002\n## 기타\nK-001"}])
         output = io.StringIO()
+        graph = wiki.load(self.root)
+        wiki.gh.attach(graph, self.root, json.loads((self.root / "pulls.json").read_text()), issues)
         with redirect_stdout(output):
-            wiki.report(wiki.load(self.root), {"S-001"}, issues)
+            wiki.report(graph, {"S-001"}, issues)
         self.assertEqual([num for num in range(11, 18) if f"#{num}" in output.getvalue()],
                          [11, 12, 16])
 
-    def test_changed_files_cli(self):
-        paths = self.root / "changes"
-        paths.write_bytes(b"README.md\0sources/S-001.md\0")
-        command = [sys.executable, str(wiki.ROOT / "tools/wiki.py"),
-                   "impact", "--demo", "--changed-files", str(paths)]
+    def test_cli(self):
+        command = [sys.executable, str(wiki.ENGINE / "wiki.py"),
+                   "impact", "--demo", "S-001"]
         result = subprocess.check_output(command, text=True)
         self.assertIn("#11", result)
         self.assertIn("#12", result)
@@ -69,5 +70,5 @@ class WikiTests(unittest.TestCase):
             wiki.impact(wiki.load(self.root), ["S-999"])
 
     def test_cycle_terminates(self):
-        graph = {"K-001": {"D-001"}, "D-001": {"K-001"}}
+        graph = {"K-001": {"PR-8/mail"}, "PR-8/mail": {"K-001"}}
         self.assertEqual(wiki.impact(graph, {"K-001"}), set(graph))

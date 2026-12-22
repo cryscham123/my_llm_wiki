@@ -1,0 +1,14 @@
+{
+  "id": "K-101",
+  "type": "ShipmentManifest",
+  "asOf": "2026-12-07",
+  "scope": "AI pose 실습에서 선택한 송장 등록표. 실제 처리 건수와 성공률은 실행 이력으로 확인한다.",
+  "properties": {
+    "originalCount": 30,
+    "registeredCount": 27,
+    "excludedIds": ["B20", "B26", "B30"]
+  },
+  "evidence": ["S-101"],
+  "confidence": "두 등록표의 고유 ID 차집합과 권역별·유형별 합계가 일치한다. 두 집계는 같은 파일을 사용했다.",
+  "relations": {}
+}
