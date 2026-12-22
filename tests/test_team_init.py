@@ -58,7 +58,9 @@ class TeamInitTests(unittest.TestCase):
         self.assertEqual(skills, {"team-knowledge", "team-lint", "team-pull", "team-task"})
         self.assertFalse((target / "tests").exists())
         templates = target / ".agents/skills/team-knowledge/templates"
-        self.assertEqual(len(list(templates.glob("*.md"))), 6)
+        self.assertEqual({path.stem for path in templates.glob("*.md")}, {
+            "Overview", "Resources", "Requirements", "Domain", "Design", "Research", "Guide",
+        })
         self.assertFalse((target / "wiki-pages").exists())
         self.assertIn("--stage", (target / ".github/workflows/team-wiki.yml").read_text())
         self.assertFalse((target / "projects/team-wiki").exists())
