@@ -9,6 +9,7 @@ if TYPE_CHECKING or __package__:
 else:
     import relations as model
 
+DEFAULT_BRANCH = "main"
 REF = r"(?:S-[0-9]{3,}|K-[0-9]{3,}(?:\.[a-zA-Z][a-zA-Z0-9_]*)?)"
 DECISION = r"PR-[1-9][0-9]*/[a-z][a-z0-9-]*"
 LEGACY = r"D-[0-9]{3,}"
@@ -45,7 +46,7 @@ def decision_refs(pr, graph, *, descriptions=None):
 def decisions(pulls, graph):
     result: dict[str, set[str]] = {}
     for pr in pulls:
-        if pr.get("merged_at") and pr["base"]["ref"] == "main":
+        if pr.get("merged_at") and pr["base"]["ref"] == DEFAULT_BRANCH:
             result.update(decision_refs(pr, graph))
     return result
 

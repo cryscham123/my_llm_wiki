@@ -1,4 +1,6 @@
 {
+  "ProjectSetup":"프로젝트 초기화", "initialData":"초기 자료", "publishByDefault":"기본 공개",
+  "initializes":"초기화", "configures":"연결 설정", "bundles":"포함",
   "KnowledgeGraph":"지식 그래프", "DomainSchema":"도메인 스키마", "Evidence":"근거 자료",
   "ImpactAnalysis":"영향 분석", "GitHubLinks":"GitHub 연동", "GraphViewer":"그래프 뷰어",
   "granularity":"추적 단위", "storage":"저장 방식", "fieldTypes":"자료형", "constraints":"제약 조건",

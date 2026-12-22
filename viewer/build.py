@@ -15,7 +15,7 @@ def snapshot(root, name, issues=None, pulls=None, *, sample=False):
     docs, edges = model.records(root)
     graph = model.dependencies(docs, edges)
     if pulls is not None:
-        pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == "main"
+        pulls = [pr for pr in pulls if pr.get("merged_at") and pr["base"]["ref"] == gh.DEFAULT_BRANCH
                  and wiki.project_pull(root, pr, graph)]
     gh.attach(graph, root, pulls, issues)
     schema = model.parse((root / "ontology.json").read_text(encoding="utf-8"))
@@ -52,7 +52,7 @@ def snapshot(root, name, issues=None, pulls=None, *, sample=False):
 
     reasons: dict[str, str] = {}
     for pr in pulls or []:
-        if pr.get("merged_at") and pr["base"]["ref"] == "main":
+        if pr.get("merged_at") and pr["base"]["ref"] == gh.DEFAULT_BRANCH:
             gh.decision_refs(pr, graph, descriptions=reasons)
     for key in sorted(graph):
         if key.startswith(("PR-", "D-")):
@@ -118,7 +118,10 @@ def main():
         def read(path):
             return json.loads(path.read_text(encoding="utf-8")) if path else None
         issues, pulls = read(args.issues), read(args.pulls)
+    name_file = root / "team-wiki-name.txt"
     title = args.name or ("공유 지식 시스템" if root == wiki.SYSTEM else root.name)
+    if not args.name and name_file.is_file() and not name_file.is_symlink():
+        title = name_file.read_text(encoding="utf-8").strip() or title
     projects = [snapshot(root, title, issues, pulls)]
     if args.examples:
         projects += [example(wiki.FACTORY, "스마트팩토리"), example(wiki.DEMO, "공간 예약")]
